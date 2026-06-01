@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {"item": "minecraft:observer"},
+    "title": {"translate": "advancements.the_dwellers.witness_francisco_boss.title"},
+    "description": {"translate": "advancements.the_dwellers.witness_francisco_boss.description"},
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "the_dwellers:encounter_francisco",
+  "criteria": {
+    "witness": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 50
+  }
+}

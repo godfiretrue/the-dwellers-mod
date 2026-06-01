@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "the_dwellers:enzo_claw_shard"
+    },
+    {
+      "item": "minecraft:string"
+    },
+    {
+      "item": "minecraft:bone"
+    },
+    {
+      "item": "minecraft:glow_berries"
+    }
+  ],
+  "result": {
+    "item": "the_dwellers:claw_talisman"
+  }
+}

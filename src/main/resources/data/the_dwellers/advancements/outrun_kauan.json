@@ -1,0 +1,25 @@
+{
+  "display": {
+    "icon": {"item": "minecraft:ender_eye"},
+    "title": {"translate": "advancements.the_dwellers.outrun_kauan.title"},
+    "description": {"translate": "advancements.the_dwellers.outrun_kauan.description"},
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "parent": "the_dwellers:root",
+  "criteria": {
+    "see_kauan": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "the_dwellers:kauan_dweller"
+        }
+      }
+    }
+  },
+  "rewards": {
+    "experience": 30
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "the_dwellers:kauan_veil_fragment"
+    },
+    {
+      "item": "the_dwellers:echo_bell"
+    },
+    {
+      "item": "minecraft:soul_lantern"
+    },
+    {
+      "item": "minecraft:amethyst_shard"
+    }
+  ],
+  "result": {
+    "item": "the_dwellers:veil_lantern"
+  }
+}

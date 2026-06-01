@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {"item": "minecraft:nether_star"},
+    "title": {"translate": "advancements.the_dwellers.break_worldroot_core.title"},
+    "description": {"translate": "advancements.the_dwellers.break_worldroot_core.description"},
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "the_dwellers:witness_francisco_boss",
+  "criteria": {
+    "break_core": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 75
+  }
+}

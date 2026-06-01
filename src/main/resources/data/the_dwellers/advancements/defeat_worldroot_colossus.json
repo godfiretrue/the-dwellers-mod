@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {"item": "minecraft:dragon_egg"},
+    "title": {"translate": "advancements.the_dwellers.defeat_worldroot_colossus.title"},
+    "description": {"translate": "advancements.the_dwellers.defeat_worldroot_colossus.description"},
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "the_dwellers:break_worldroot_core",
+  "criteria": {
+    "defeat": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 300
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "display": {
+    "icon": {"item": "minecraft:rotten_flesh"},
+    "title": {"translate": "advancements.the_dwellers.encounter_enzo.title"},
+    "description": {"translate": "advancements.the_dwellers.encounter_enzo.description"},
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "parent": "the_dwellers:root",
+  "criteria": {
+    "see_enzo": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "the_dwellers:enzo_dweller"
+        }
+      }
+    }
+  },
+  "rewards": {
+    "experience": 20
+  }
+}

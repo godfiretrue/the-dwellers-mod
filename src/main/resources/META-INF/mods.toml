@@ -1,0 +1,38 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All rights reserved"
+
+[[mods]]
+modId="the_dwellers"
+version="2.0.0"
+displayName="The Dwellers"
+logoFile="assets/the_dwellers/the_dwellers.png"
+credits="Dwellers Mod Team"
+authors="DwellersMod"
+description='''
+Adds 3 unique dwellers to Minecraft:
+- Francisco Dweller: A giant that destroys everything in its path, spawning only on full moons.
+- Kauan Dweller: A creepy stalker that follows and torments the player.
+- Enzo Dweller: A weak ambusher that strikes and runs away.
+'''
+
+[[dependencies.the_dwellers]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.the_dwellers]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.21)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.the_dwellers]]
+    modId="geckolib"
+    mandatory=true
+    versionRange="[4.4,)"
+    ordering="NONE"
+    side="BOTH"

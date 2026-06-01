@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " V ",
+    "RHR",
+    " S "
+  ],
+  "key": {
+    "V": {
+      "item": "minecraft:vine"
+    },
+    "R": {
+      "item": "the_dwellers:root_charm"
+    },
+    "H": {
+      "item": "the_dwellers:francisco_root_heart"
+    },
+    "S": {
+      "item": "minecraft:soul_sand"
+    }
+  },
+  "result": {
+    "item": "the_dwellers:root_totem"
+  }
+}
