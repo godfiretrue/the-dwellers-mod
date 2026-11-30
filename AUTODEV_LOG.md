@@ -14,4 +14,7 @@
 
 ## Task Log
 
-(no tasks completed yet)
+- **T1-01 + T1-04** — `31f4540` — `fix: guard director cooldown roll against invalid config ranges`
+  - Reason: `Random.nextInt(bound)` throws for `bound <= 0`. With `min == max` (legal per config bounds) or `max - min < 4`, the EASY/NORMAL/HARD divisors `range/4`, `/3`, `/2` become 0 and crash the director tick. Defense in depth: config validation now raises `max` to `min + 1` when `min >= max`.
+  - Files: `HorrorDirector.java` (clamp range + divisors), `ModConfig.java` (validateConfig guard).
+  - Verification: `./gradlew.bat build --no-daemon` → **BUILD SUCCESSFUL in 30s**.
