@@ -26,6 +26,8 @@ public class ModConfig {
 
     public static final AccessibilityConfig ACCESSIBILITY = new AccessibilityConfig(BUILDER);
 
+    public static final StalkingConfig STALKING = new StalkingConfig(BUILDER);
+
     public static final ForgeConfigSpec.BooleanValue ALLOW_GRIEFING = BUILDER
             .comment("Allow Francisco to break blocks")
             .define("francisco.allow_griefing", true);
@@ -93,6 +95,9 @@ public class ModConfig {
         public final ForgeConfigSpec.IntValue spawnWeight;
         public final ForgeConfigSpec.IntValue minGroup;
         public final ForgeConfigSpec.IntValue maxGroup;
+        public final ForgeConfigSpec.DoubleValue healthMultiplier;
+        public final ForgeConfigSpec.DoubleValue damageMultiplier;
+        public final ForgeConfigSpec.DoubleValue speedMultiplier;
 
         DwellerConfig(ForgeConfigSpec.Builder builder, String name, boolean defaultEnabled,
                       int defaultWeight, int defaultMin, int defaultMax) {
@@ -109,6 +114,15 @@ public class ModConfig {
             maxGroup = builder
                     .comment("Maximum group size")
                     .defineInRange("max_group", defaultMax, 1, 10);
+            healthMultiplier = builder
+                    .comment("Multiplier for this dweller's maximum health (1.0 = default)")
+                    .defineInRange("health_multiplier", 1.0, 0.1, 5.0);
+            damageMultiplier = builder
+                    .comment("Multiplier for this dweller's attack damage (1.0 = default)")
+                    .defineInRange("damage_multiplier", 1.0, 0.1, 5.0);
+            speedMultiplier = builder
+                    .comment("Multiplier for this dweller's movement speed (1.0 = default)")
+                    .defineInRange("speed_multiplier", 1.0, 0.1, 5.0);
             builder.pop();
         }
     }
@@ -181,6 +195,22 @@ public class ModConfig {
             reducedBossMusic = builder
                     .comment("Disable boss music during the Worldroot Colossus fight (default: false)")
                     .define("reduced_boss_music", false);
+            builder.pop();
+        }
+    }
+
+    public static class StalkingConfig {
+        public final ForgeConfigSpec.DoubleValue meterGainPerTick;
+        public final ForgeConfigSpec.DoubleValue meterLossOnLookPerTick;
+
+        StalkingConfig(ForgeConfigSpec.Builder builder) {
+            builder.push("stalking");
+            meterGainPerTick = builder
+                    .comment("How fast Kauan's stalk meter fills while unseen, per tick. Lower = longer stalk before an attack.")
+                    .defineInRange("meter_gain_per_tick", 0.005, 0.0005, 0.05);
+            meterLossOnLookPerTick = builder
+                    .comment("How fast the stalk meter drops while the player watches Kauan, per tick")
+                    .defineInRange("meter_loss_on_look_per_tick", 0.015, 0.0005, 0.1);
             builder.pop();
         }
     }

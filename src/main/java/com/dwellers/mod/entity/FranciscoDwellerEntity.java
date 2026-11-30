@@ -128,9 +128,9 @@ public class FranciscoDwellerEntity extends Monster implements GeoAnimatable {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 120.0)
-                .add(Attributes.MOVEMENT_SPEED, 0.28)
-                .add(Attributes.ATTACK_DAMAGE, 15.0)
+                .add(Attributes.MAX_HEALTH, 120.0 * ModConfig.FRANCISCO.healthMultiplier.get())
+                .add(Attributes.MOVEMENT_SPEED, 0.28 * ModConfig.FRANCISCO.speedMultiplier.get())
+                .add(Attributes.ATTACK_DAMAGE, 15.0 * ModConfig.FRANCISCO.damageMultiplier.get())
                 .add(Attributes.FOLLOW_RANGE, 80.0)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1.0)
                 .add(Attributes.ARMOR, 12.0)

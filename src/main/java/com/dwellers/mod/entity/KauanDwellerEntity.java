@@ -68,9 +68,9 @@ public class KauanDwellerEntity extends Monster implements GeoAnimatable {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 25.0)
-                .add(Attributes.MOVEMENT_SPEED, 0.42)
-                .add(Attributes.ATTACK_DAMAGE, 3.0)
+                .add(Attributes.MAX_HEALTH, 25.0 * ModConfig.KAUAN.healthMultiplier.get())
+                .add(Attributes.MOVEMENT_SPEED, 0.42 * ModConfig.KAUAN.speedMultiplier.get())
+                .add(Attributes.ATTACK_DAMAGE, 3.0 * ModConfig.KAUAN.damageMultiplier.get())
                 .add(Attributes.FOLLOW_RANGE, 64.0)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.8);
     }
@@ -134,7 +134,7 @@ public class KauanDwellerEntity extends Monster implements GeoAnimatable {
             lookTimer++;
             setDeltaMovement(getDeltaMovement().scale(0.05));
             getNavigation().stop();
-            stalkMeter = Math.max(0, stalkMeter - 0.015f);
+            stalkMeter = Math.max(0f, stalkMeter - ModConfig.STALKING.meterLossOnLookPerTick.get().floatValue());
 
             if (lookTimer > 50 && stalkPhase == StalkPhase.CLOSE) {
                 doTorchExtinguish(target);
@@ -157,7 +157,7 @@ public class KauanDwellerEntity extends Monster implements GeoAnimatable {
                 stalkPhase = StalkPhase.STALKING;
             }
 
-            stalkMeter = Math.min(1, stalkMeter + 0.005f);
+            stalkMeter = Math.min(1f, stalkMeter + ModConfig.STALKING.meterGainPerTick.get().floatValue());
         }
 
         updateHeadTracking(target, looking);
