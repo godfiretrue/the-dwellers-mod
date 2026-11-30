@@ -18,3 +18,7 @@
   - Reason: `Random.nextInt(bound)` throws for `bound <= 0`. With `min == max` (legal per config bounds) or `max - min < 4`, the EASY/NORMAL/HARD divisors `range/4`, `/3`, `/2` become 0 and crash the director tick. Defense in depth: config validation now raises `max` to `min + 1` when `min >= max`.
   - Files: `HorrorDirector.java` (clamp range + divisors), `ModConfig.java` (validateConfig guard).
   - Verification: `./gradlew.bat build --no-daemon` → **BUILD SUCCESSFUL in 30s**.
+
+- **T1-02 + T2-08** — `fb09594` — `fix: award boss defeat advancement before clearing target`
+  - Reason: `getDeathSound()` called `setTarget(null)` then checked `getTarget() instanceof ServerPlayer`, so the advancement was unreachable. Captured `var victim = getTarget()` before clearing. T2-08 verified: `die()` awards the survive advancement before `super.die(source)`, so it is correct as-is (no code change).
+  - Verification: `./gradlew.bat build --no-daemon` → **BUILD SUCCESSFUL in 24s**.

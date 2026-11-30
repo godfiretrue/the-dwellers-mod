@@ -21,7 +21,7 @@ Baseline build: PASS (`BUILD SUCCESSFUL in 5m 17s`) on `main` state before edits
 ## Track 1 — Stability & Crash Fixes
 
 - [x] T1-01 [HIGH] Guard `HorrorDirector.getAdjustedCooldown()` (lines ~861-873) against zero/small ranges. `random.nextInt(range/4)`, `/3`, `/2` and `random.nextInt(range)` throw `IllegalArgumentException` when `range == max-min` is 0. Clamp `range = Math.max(1, max-min)` and divisors with `Math.max(1, ...)`.
-- [ ] T1-02 [HIGH] Fix boss advancement never awarded: `FranciscoDwellerEntity.getDeathSound()` (lines ~1364-1393) calls `setTarget(null)` at ~1372 BEFORE `getTarget() instanceof ServerPlayer` at ~1377, so `defeat_worldroot_colossus` never fires. Capture `LivingEntity victim = getTarget()` before clearing.
+- [x] T1-02 [HIGH] Fix boss advancement never awarded: `FranciscoDwellerEntity.getDeathSound()` (lines ~1364-1393) calls `setTarget(null)` at ~1372 BEFORE `getTarget() instanceof ServerPlayer` at ~1377, so `defeat_worldroot_colossus` never fires. Capture `LivingEntity victim = getTarget()` before clearing.
 - [ ] T1-03 [HIGH] Fix `HorrorDirector` static `INSTANCES` HashMap leak (line ~40): add `@SubscribeEvent` handler for `WorldEvent.Unload` (and `ServerStoppedEvent`) to remove the level and clear its sessions/signals.
 - [x] T1-04 [MED] Enforce `min < max` in `ModConfig.validateConfig()` (defense in depth for T1-01); currently only swaps `min>max`, allowing `min==max`.
 - [ ] T1-05 [MED] Audit all `@Mod.EventBusSubscriber` / `@SubscribeEvent` registrations for correct bus and static handlers; fix any that would silently never fire.
@@ -37,7 +37,7 @@ Baseline build: PASS (`BUILD SUCCESSFUL in 5m 17s`) on `main` state before edits
 - [ ] T2-05 [MED] Resolve `StalkerGoal` DISAPPEARED dead code: `doDisappear()` calls `entity.discard()` so `handleDisappeared()` / `findReappear()` are unreachable. Pick canonical behavior; remove dead code OR implement proper vanish/reappear (invisible + timer).
 - [ ] T2-06 [LOW] Remove unused private fields/imports in `FranciscoDwellerEntity` (`musicTick`, `emergencyComboStep`, `emergencyComboTimer`) after grep verification.
 - [ ] T2-07 [MED] Guard `BreakBlockGoal` against unbreakable blocks: skip when `state.getDestroySpeed(level, pos) < 0` (bedrock) in addition to tag blacklist.
-- [ ] T2-08 [MED] Verify `FranciscoDwellerEntity.die()` (line ~1396) advancement loop ordering relative to `super.die()`; award before entity is removed if needed.
+- [x] T2-08 [MED] Verify `FranciscoDwellerEntity.die()` (line ~1396) advancement loop ordering relative to `super.die()`; award before entity is removed if needed.
 
 ---
 
