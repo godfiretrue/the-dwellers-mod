@@ -862,12 +862,16 @@ public class HorrorDirector {
         Difficulty diff = level.getDifficulty();
         int min = ModConfig.DIRECTOR.minGlobalCooldown.get();
         int max = ModConfig.DIRECTOR.maxGlobalCooldown.get();
-        int range = max - min;
+        // Random.nextInt(bound) requires bound > 0. A zero or tiny configured
+        // range (e.g. min == max, or max - min < 4) would otherwise throw and
+        // break the director tick. Clamp the range and every divisor so the
+        // roll stays valid for all legal config values.
+        int range = Math.max(1, max - min);
         return switch (diff) {
             case PEACEFUL -> 99999;
-            case EASY -> min + (int)(range * 0.6) + random.nextInt(range / 4);
-            case NORMAL -> min + range / 3 + random.nextInt(range / 3);
-            case HARD -> min + random.nextInt(range / 2);
+            case EASY -> min + (int)(range * 0.6) + random.nextInt(Math.max(1, range / 4));
+            case NORMAL -> min + range / 3 + random.nextInt(Math.max(1, range / 3));
+            case HARD -> min + random.nextInt(Math.max(1, range / 2));
             default -> min + random.nextInt(range);
         };
     }

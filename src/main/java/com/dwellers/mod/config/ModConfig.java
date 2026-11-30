@@ -201,6 +201,13 @@ public class ModConfig {
             DIRECTOR.minGlobalCooldown.set(DIRECTOR.maxGlobalCooldown.get());
             DIRECTOR.maxGlobalCooldown.set(temp);
         }
+        // A zero-width range would make the director's random cooldown roll
+        // degenerate. Keep at least one tick of spread between min and max.
+        if (DIRECTOR.minGlobalCooldown.get() >= DIRECTOR.maxGlobalCooldown.get()) {
+            int adjusted = DIRECTOR.minGlobalCooldown.get() + 1;
+            DwellersMod.LOGGER.warn("Director cooldown min >= max, raising max_global_cooldown to {}", adjusted);
+            DIRECTOR.maxGlobalCooldown.set(adjusted);
+        }
         if (FRANCISCO.minGroup.get() > FRANCISCO.maxGroup.get()) {
             DwellersMod.LOGGER.warn("Francisco min_group ({}) exceeds max_group ({}), setting min to max",
                     FRANCISCO.minGroup.get(), FRANCISCO.maxGroup.get());
