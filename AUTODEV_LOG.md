@@ -42,3 +42,7 @@
 - **T2-05** — `2f941df` — `fix: restore Kauan vanish-and-reappear instead of discarding`
   - Reason: `StalkerGoal.doDisappear()` called `entity.discard()`, permanently deleting the mob and making `DISAPPEARED`, `handleDisappeared()` and `findReappear()` unreachable. Restored intended behavior: stay invisible, stop navigation, let `canContinueToUse()` keep the goal alive through DISAPPEARED, exclude that phase from the freeze check, and restore visibility unconditionally when the timer ends (even if no valid reappear spot was found). `Kauan.hurt()` still deliberately discards on a player hit — that is counterplay and was left alone.
   - Verification: `./gradlew.bat build --no-daemon` → **BUILD SUCCESSFUL in 21s**.
+
+- **T2-07** — `900cf40` — `fix: guard unbreakable blocks and correct break particles`
+  - Reason: tag-based break path had no explicit negative-hardness guard (bedrock/barrier), and the particle block state was read after `destroyBlock` so it had become air. Added `liquid()`/hardness guard and captured the state before breaking.
+  - Verification: `./gradlew.bat build --no-daemon` → **BUILD SUCCESSFUL in 21s**.
