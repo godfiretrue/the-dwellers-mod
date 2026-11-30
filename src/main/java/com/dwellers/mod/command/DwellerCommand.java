@@ -44,7 +44,7 @@ public class DwellerCommand {
                                         .executes(ctx -> setTension(ctx, EntityArgument.getPlayers(ctx, "targets"),
                                                 FloatArgumentType.getFloat(ctx, "value"))))))
                 .then(Commands.literal("cooldown")
-                        .then(Commands.argument("ticks", IntegerArgumentType.integer(0, 24000))
+                        .then(Commands.argument("ticks", IntegerArgumentType.integer(0, 48000))
                                 .executes(ctx -> setCooldown(ctx, IntegerArgumentType.getInteger(ctx, "ticks")))))
                 .then(Commands.literal("boss")
                         .then(Commands.argument("targets", EntityArgument.players())
@@ -60,13 +60,21 @@ public class DwellerCommand {
     private static int forceSpawn(CommandContext<CommandSourceStack> ctx, ResourceLocation dwellerId,
                                    Collection<ServerPlayer> targets) {
         HorrorDirector.DwellerType type;
-        String path = dwellerId.getPath();
+        String path = dwellerId.getPath().replace("_dweller", "");
 
-        if (path.contains("francisco")) type = HorrorDirector.DwellerType.FRANCISCO;
-        else if (path.contains("kauan")) type = HorrorDirector.DwellerType.KAUAN;
-        else if (path.contains("enzo")) type = HorrorDirector.DwellerType.ENZO;
+        // Only accept ids from this mod: a substring match would happily accept
+        // unrelated ids from other namespaces that happen to contain a name.
+        if (!DwellersMod.MOD_ID.equals(dwellerId.getNamespace())) {
+            ctx.getSource().sendFailure(Component.literal("Expected a dweller id in the " + DwellersMod.MOD_ID + " namespace"));
+            return 0;
+        }
+
+        if (path.equals("francisco")) type = HorrorDirector.DwellerType.FRANCISCO;
+        else if (path.equals("kauan")) type = HorrorDirector.DwellerType.KAUAN;
+        else if (path.equals("enzo")) type = HorrorDirector.DwellerType.ENZO;
         else {
-            ctx.getSource().sendFailure(Component.literal("Unknown dweller: " + path));
+            ctx.getSource().sendFailure(Component.literal("Unknown dweller: " + dwellerId
+                    + " (expected francisco, kauan or enzo)"));
             return 0;
         }
 
@@ -181,8 +189,8 @@ public class DwellerCommand {
             int ticksSince = director.getPlayerTicksSinceEvent(player);
             int active = director.getPlayerActiveDwellers(player);
             String stage = director.getPlayerEncounterStage(player).name();
-            String likely = director.getLikelyNextDweller(player) != null
-                    ? director.getLikelyNextDweller(player).name().toLowerCase() : "none";
+            var likelyDweller = director.getLikelyNextDweller(player);
+            String likely = likelyDweller != null ? likelyDweller.name().toLowerCase() : "none";
             int pending = director.getPendingSignalCount();
 
             ctx.getSource().sendSuccess(() -> Component.literal("--- Debug: " + player.getName().getString() + " ---"), false);
