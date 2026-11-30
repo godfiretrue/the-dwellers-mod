@@ -60,6 +60,7 @@ Baseline build: PASS (`BUILD SUCCESSFUL in 5m 17s`) on `main` state before edits
 - [x] T4-04 [MED] Audit `lang/en_us.json` vs `lang/pt_br.json` for key parity; add missing translations.
 - [x] T4-05 [MED] Audit item registrations vs lang keys + item models (`models/item/*.json`); fix missing entries.
 - [ ] T4-06 [LOW] Verify data integrity: loot tables, recipes, advancements reference valid items/entities; fix broken references.
+- [ ] T4-07 [HIGH] Boss encounter/witness advancements use `minecraft:impossible` triggers and are never awarded by code, so the whole boss chain (witness -> break core -> defeat/survive) is unreachable. Award `encounter_francisco` on first sighting and `witness_francisco_boss` on sighting/transform via a shared helper.
 
 ---
 

@@ -229,6 +229,11 @@ public class FranciscoDwellerEntity extends Monster implements GeoAnimatable {
                     Vec3 dir = new Vec3(e.getX() - getX(), 0, e.getZ() - getZ()).normalize();
                     player.push(dir.x * 3.0, 0.8, dir.z * 3.0);
                     player.hurtMarked = true;
+                    // The witness advancement has an impossible vanilla trigger,
+                    // so it must be granted here when a player sees the change.
+                    if (player instanceof ServerPlayer sp) {
+                        awardMilestone(sp, "witness_francisco_boss");
+                    }
                 }
             }
 
@@ -1225,8 +1230,26 @@ public class FranciscoDwellerEntity extends Monster implements GeoAnimatable {
     @Override
     public void startSeenByPlayer(ServerPlayer player) {
         super.startSeenByPlayer(player);
+        awardMilestone(player, "encounter_francisco");
         if (isBossActive() && getBossState() != BossState.DEAD) {
             bossEvent.addPlayer(player);
+            awardMilestone(player, "witness_francisco_boss");
+        }
+    }
+
+    /**
+     * Grants every remaining criterion of a story advancement. These milestones
+     * use the vanilla "impossible" trigger because they are awarded from code
+     * rather than by a world event.
+     */
+    private static void awardMilestone(ServerPlayer player, String advancementName) {
+        var advancement = player.server.getAdvancements().getAdvancement(
+                new ResourceLocation("the_dwellers", advancementName));
+        if (advancement == null) return;
+        var progress = player.getAdvancements().getOrStartProgress(advancement);
+        if (progress.isDone()) return;
+        for (String criterion : progress.getRemainingCriteria()) {
+            player.getAdvancements().award(advancement, criterion);
         }
     }
 
