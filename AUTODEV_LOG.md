@@ -38,3 +38,7 @@
 - **T2-02, T2-03, T2-04, T2-06** — `31feab4` — `refactor: remove dead code and fix ambush cooldown side effect`
   - Reason: `startTransform()` had a no-op `setTarget(getTarget())`; `musicTick`, `emergencyComboStep`, `emergencyComboTimer` were never read; `AmbushGoal.canUse()` mutated `ambushCooldown` (goal predicates must be side-effect free) and an unused `distracted` local was computed. Replaced the countdown with an absolute `ambushReadyTick` timestamp so it still elapses while the goal is inactive.
   - Verification: `./gradlew.bat build --no-daemon` → **BUILD SUCCESSFUL in 23s**.
+
+- **T2-05** — `2f941df` — `fix: restore Kauan vanish-and-reappear instead of discarding`
+  - Reason: `StalkerGoal.doDisappear()` called `entity.discard()`, permanently deleting the mob and making `DISAPPEARED`, `handleDisappeared()` and `findReappear()` unreachable. Restored intended behavior: stay invisible, stop navigation, let `canContinueToUse()` keep the goal alive through DISAPPEARED, exclude that phase from the freeze check, and restore visibility unconditionally when the timer ends (even if no valid reappear spot was found). `Kauan.hurt()` still deliberately discards on a player hit — that is counterplay and was left alone.
+  - Verification: `./gradlew.bat build --no-daemon` → **BUILD SUCCESSFUL in 21s**.
