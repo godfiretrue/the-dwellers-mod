@@ -1,5 +1,6 @@
 package com.dwellers.mod.command;
 
+import com.dwellers.mod.DwellersMod;
 import com.dwellers.mod.config.ModConfig;
 import com.dwellers.mod.entity.FranciscoDwellerEntity;
 import com.dwellers.mod.entity.HorrorDirector;
@@ -23,7 +24,7 @@ import net.minecraftforge.fml.common.Mod;
 import java.util.Collection;
 import java.util.List;
 
-@Mod.EventBusSubscriber(modid = "the_dwellers")
+@Mod.EventBusSubscriber(modid = DwellersMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class DwellerCommand {
 
     @SubscribeEvent
