@@ -16,7 +16,12 @@ public class FranciscoDwellerRenderer extends GeoEntityRenderer<FranciscoDweller
     @Override
     public void render(FranciscoDwellerEntity entity, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
         float scale = entity.isBossForm() ? 2.0f : 1.5f;
+        // GeckoLib pushes/pops its own matrix inside super.render(), so our
+        // scaling must be inside a matching pair or it leaks to every entity
+        // rendered after this one.
+        poseStack.pushPose();
         poseStack.scale(scale, scale, scale);
         super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
+        poseStack.popPose();
     }
 }
