@@ -30,7 +30,7 @@ Baseline build: PASS (`BUILD SUCCESSFUL in 5m 17s`) on `main` state before edits
 
 ## Track 2 — AI & Gameplay Correctness
 
-- [ ] T2-01 [HIGH] Fix `BossGoal` recovery bug: `selectedAttack = -1` at line ~122 happens before `if (selectedAttack != AT_MELEE_COMBO)` at ~125, so recoveryTicks is ALWAYS set. Capture `boolean wasHeavy` before resetting.
+- [x] T2-01 [HIGH] Fix `BossGoal` recovery bug: `selectedAttack = -1` at line ~122 happens before `if (selectedAttack != AT_MELEE_COMBO)` at ~125, so recoveryTicks is ALWAYS set. Capture `boolean wasHeavy` before resetting.
 - [ ] T2-02 [MED] Remove dead self-assignment `setTarget(getTarget());` in `FranciscoDwellerEntity.startTransform()` (line ~223).
 - [ ] T2-03 [MED] Move `ambushCooldown` decrement out of `AmbushGoal.canUse()` predicate (lines ~44-47) into `tick()`; predicates are called repeatedly and cause side effects.
 - [ ] T2-04 [LOW] Remove unused `distracted` local in `AmbushGoal` (~line 80) if confirmed unused.

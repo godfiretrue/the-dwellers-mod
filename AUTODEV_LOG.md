@@ -26,3 +26,7 @@
 - **T1-03** — `e720ccc` — `fix: release HorrorDirector instances on level unload and server stop`
   - Reason: static `INSTANCES` map grew forever across dimension unloads/restarts in one JVM. Added `LevelEvent.Unload` handler (removes the director + clears sessions/signals) and `ServerStoppedEvent` handler. Note: `WeakHashMap` would NOT work — each director holds a strong ref to its `ServerLevel` key, creating a strong key→value→key cycle. Forge 1.20.1 uses `net.minecraftforge.event.level.LevelEvent.Unload` with `getLevel()` (not the old `event.world.WorldEvent`/`getWorld()`); first build attempt failed on that import and was corrected.
   - Verification: `./gradlew.bat build --no-daemon` → **BUILD SUCCESSFUL in 22s**.
+
+- **T2-01** — `696354c` — `fix: only apply boss recovery after heavy attacks`
+  - Reason: `selectedAttack = -1` was assigned before `if (selectedAttack != AT_MELEE_COMBO)`, so the check always compared `-1` and the boss entered recovery after every attack, including light combos. Preserved the executed id in a local `executed`.
+  - Verification: `./gradlew.bat build --no-daemon` → **BUILD SUCCESSFUL in 22s**.
