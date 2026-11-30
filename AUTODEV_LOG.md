@@ -67,3 +67,11 @@
   - Reason: all 18 item models referenced `the_dwellers:item/<name>` textures, but the mod had only four entity textures, so every custom item rendered as a missing-texture placeholder. The three `ForgeSpawnEggItem` registrations had no model at all (Forge handles egg colors via its own color handler, but the model still has to exist).
   - Fix: generated 18 distinct 16x16 pixel-art icons (six colour-coded ancient pages, plus one icon per counterplay item / trophy) and added three spawn-egg models parenting `minecraft:item/template_spawn_egg`. Verified all 49 resource JSON files parse and every mod item model texture resolves.
   - Verification: `./gradlew.bat build --no-daemon` -> **BUILD SUCCESSFUL in 2m 33s** (resource-heavy rebuild).
+
+- **T4-06** - audit only - data integrity verified
+  - All 10 advancement parents resolve to existing files, all title/description translation keys exist in both languages, all mod icons/ingredient/result items are registered, and the three entity loot tables are named after their registered entity ids (`francisco_dweller`, `kauan_dweller`, `enzo_dweller`), matching vanilla `LivingEntity.getLootTable()`.
+
+- **T4-07** - `2d21635` - `fix: make Francisco boss advancements reachable in play`
+  - Reason: `witness_francisco_boss` and `encounter_francisco` used `minecraft:impossible` triggers and were never granted by code. Because `break_worldroot_core`, `defeat_worldroot_colossus` and `survive_worldroot_colossus` hang off that branch, the entire narrative boss chain was effectively unobtainable.
+  - Fix: added a `awardMilestone(ServerPlayer, String)` helper that grants all remaining criteria of a named mod advancement, called it from `startSeenByPlayer` (encounter, plus witness when the boss is active) and from `startTransform` for nearby players who watch the transformation.
+  - Verification: `./gradlew.bat build --no-daemon` -> **BUILD SUCCESSFUL in 1m 7s**.
