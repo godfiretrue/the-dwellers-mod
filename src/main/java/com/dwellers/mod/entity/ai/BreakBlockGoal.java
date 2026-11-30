@@ -62,7 +62,10 @@ public class BreakBlockGoal extends Goal {
                 for (int z = (int) destroyBox.minZ; z <= destroyBox.maxZ; z++) {
                     BlockPos pos = new BlockPos(x, y, z);
                     BlockState state = level.getBlockState(pos);
-                    if (state.isAir() || ModConfig.isBlockBlacklisted(state.getBlock())) continue;
+                    if (state.isAir() || state.liquid() || ModConfig.isBlockBlacklisted(state.getBlock())) continue;
+                    // Bedrock, barriers and other unbreakable blocks report a
+                    // negative destroy speed; never try to break them.
+                    if (state.getDestroySpeed(level, pos) < 0) continue;
 
                     boolean shouldBreak = state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES) ||
                             state.is(BlockTags.PLANKS) || state.is(BlockTags.WOODEN_FENCES) ||
@@ -70,8 +73,7 @@ public class BreakBlockGoal extends Goal {
                             state.is(BlockTags.WALLS) || state.is(BlockTags.FENCES);
 
                     if (entity.isRaging() && !shouldBreak) {
-                        float hardness = state.getDestroySpeed(level, pos);
-                        shouldBreak = hardness >= 0 && hardness < 4.0f;
+                        shouldBreak = state.getDestroySpeed(level, pos) < 4.0f;
                     }
 
                     if (shouldBreak) toBreak.add(pos);
@@ -79,9 +81,11 @@ public class BreakBlockGoal extends Goal {
 
         if (!toBreak.isEmpty()) {
             BlockPos targetPos = toBreak.get(level.random.nextInt(toBreak.size()));
+            // Capture the state before breaking: after destroyBlock it is air,
+            // which would produce the wrong (invisible) block particles.
+            BlockState bs = level.getBlockState(targetPos);
             level.destroyBlock(targetPos, true, entity);
             if (level instanceof ServerLevel server) {
-                BlockState bs = level.getBlockState(targetPos);
                 server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, bs),
                         targetPos.getX() + 0.5, targetPos.getY() + 0.5, targetPos.getZ() + 0.5,
                         6, 0.3, 0.3, 0.3, 0.05);
