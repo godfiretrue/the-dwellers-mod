@@ -46,7 +46,7 @@ Baseline build: PASS (`BUILD SUCCESSFUL in 5m 17s`) on `main` state before edits
 - [x] T3-01 [MED] Fix `PlayerSession` cache refresh interval: `updatePlayerSessions()` calls `updateCache()` every 10 ticks but counter yields ~600 ticks while comment says 60. Make interval match intent.
 - [x] T3-02 [MED] Optimize `HorrorDirector.countNearbyCampfires()` (lines ~509-520) scanning 21*21*5=2205 states per refresh; reduce radius / early-out.
 - [x] T3-03 [MED] Optimize `PlayerSession.refreshCache()` (lines ~1096-1115) scanning 17*17*5=1445 states; consider combining passes.
-- [ ] T3-04 [MED] Audit client/server safety of entity tick/render paths; ensure no `ServerLevel` casts or particle/sound sends on client side (Kauan/Enzo early-return, Francisco `instanceof ServerLevel` checks).
+- [x] T3-04 [MED] Audit client/server safety of entity tick/render paths; ensure no `ServerLevel` casts or particle/sound sends on client side (Kauan/Enzo early-return, Francisco `instanceof ServerLevel` checks).
 - [x] T3-05 [MED] Prune dead/disconnected players in `updatePlayerSessions()` (lines ~383-397) before `computeIfAbsent`.
 - [x] T3-06 [LOW] Remove redundant `level.isClientSide` return and `(ServerLevel)` cast in `triggerDynamicEvent()` (lines ~199-200).
 

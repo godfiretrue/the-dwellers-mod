@@ -50,3 +50,6 @@
 - **T3-01, T3-02, T3-03, T3-05, T3-06** — `130dad9` — `perf: fix director cache cadence and merge block scans`
   - Reason: `updateCache()` was called only every 10 ticks while its counter targeted 60, giving a 600-tick refresh instead of the documented 60. Merged the separate 21x21x5 campfire and 17x17x5 light-source scans into one pass over the larger radius (exact original radii preserved via an inner check), skipping dead players before session creation, and removed the always-false `isClientSide` check plus redundant cast in `triggerDynamicEvent` (`level` is a final `ServerLevel` field).
   - Verification: `./gradlew.bat build --no-daemon` → **BUILD SUCCESSFUL in 23s**.
+
+- **T3-04** — audit only (no commit) — client/server safety verified
+  - Reason: audited all 11 `(ServerLevel)`/`server()`/`(ServerPlayer)` cast sites in entity code. `Kauan.tick()` and `Francisco.handleBossMusic()` both return on `level().isClientSide` before any server cast; `hurt()`/`doHurtTarget()` and AI goals are server-only. No unsafe client-side casts found.
