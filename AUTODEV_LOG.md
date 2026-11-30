@@ -58,3 +58,12 @@
   - Reason: health/attack/speed multipliers were hardcoded in each entity's `createAttributes()`, and Kauan's stalk meter gain/loss were magic numbers. Added `health_multiplier`, `damage_multiplier`, `speed_multiplier` to each `DwellerConfig` section and a new `stalking` section with `meter_gain_per_tick` / `meter_loss_on_look_per_tick`, then wired all five into the entity attribute suppliers and Kauan's tick. Defaults preserve original behavior exactly (1.0 multipliers, 0.005 gain, 0.015 loss).
   - Note: first build attempt failed with `incompatible types: Double cannot be converted to float` on the two `Math.max/min` lines; fixed by using `Double.floatValue()` on the config value and float literals in `Math.max/min`. Build failure count for this task: 1/3.
   - Verification: `./gradlew.bat build --no-daemon` -> **BUILD SUCCESSFUL in 24s**.
+
+- **T4-03, T4-04** - audit only (no separate commit) - content integrity verified
+  - `sounds.json` has 61 keys, `ModSounds` has 61 `reg(...)` calls and there are 61 `.ogg` files; the three sets are identical. All 61 subtitle keys exist in both language files.
+  - `en_us.json` and `pt_br.json` both contain exactly 191 keys with no missing or extra keys in either direction. No translation changes needed.
+
+- **T4-05** - `844a916` - `fix: add missing item textures and spawn egg models`
+  - Reason: all 18 item models referenced `the_dwellers:item/<name>` textures, but the mod had only four entity textures, so every custom item rendered as a missing-texture placeholder. The three `ForgeSpawnEggItem` registrations had no model at all (Forge handles egg colors via its own color handler, but the model still has to exist).
+  - Fix: generated 18 distinct 16x16 pixel-art icons (six colour-coded ancient pages, plus one icon per counterplay item / trophy) and added three spawn-egg models parenting `minecraft:item/template_spawn_egg`. Verified all 49 resource JSON files parse and every mod item model texture resolves.
+  - Verification: `./gradlew.bat build --no-daemon` -> **BUILD SUCCESSFUL in 2m 33s** (resource-heavy rebuild).
