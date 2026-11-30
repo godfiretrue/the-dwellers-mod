@@ -41,6 +41,12 @@ public class StalkerGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
+        // canUse() rejects invisible entities, but the DISAPPEARED phase must
+        // keep ticking while the stalker is invisible so it can reappear.
+        if (phase == KauanDwellerEntity.StalkPhase.DISAPPEARED) {
+            LivingEntity target = entity.getTarget();
+            return target != null && target.isAlive();
+        }
         return canUse();
     }
 
@@ -64,7 +70,8 @@ public class StalkerGoal extends Goal {
 
         boolean playerLooking = target instanceof Player player && entity.isLookingAtMe(player);
 
-        if (playerLooking && phase != KauanDwellerEntity.StalkPhase.FLEEING) {
+        if (playerLooking && phase != KauanDwellerEntity.StalkPhase.FLEEING
+                && phase != KauanDwellerEntity.StalkPhase.DISAPPEARED) {
             phase = KauanDwellerEntity.StalkPhase.FROZEN;
             entity.setStalkPhase(phase);
             entity.getNavigation().stop();
@@ -218,13 +225,15 @@ public class StalkerGoal extends Goal {
             Vec3 reappear = findReappear(target);
             if (reappear != null) {
                 entity.teleportTo(reappear.x, reappear.y, reappear.z);
-                entity.setInvisible(false);
                 if (entity.level() instanceof ServerLevel server) {
                     server.sendParticles(ParticleTypes.SCULK_SOUL,
                             reappear.x, reappear.y, reappear.z,
                             12, 0.8, 0.5, 0.8, 0.05);
                 }
             }
+            // Always restore visibility, even when no valid reappear spot was
+            // found, otherwise the entity stays permanently invisible.
+            entity.setInvisible(false);
             phase = KauanDwellerEntity.StalkPhase.STALKING;
             entity.setStalkPhase(phase);
             stateTimer = 0;
@@ -241,9 +250,11 @@ public class StalkerGoal extends Goal {
                     entity.getX(), entity.getY() + 1, entity.getZ(),
                     10, 0.5, 0.5, 0.5, 0.1);
         }
+        // Vanish in place; handleDisappeared() teleports the entity back to a
+        // valid spot behind the target after the timer elapses. Discarding here
+        // would make the whole DISAPPEARED phase unreachable.
         entity.setInvisible(true);
-        // Clean despawn instead of hiding at y=-100
-        entity.discard();
+        entity.getNavigation().stop();
     }
 
     private Vec3 findReappear(LivingEntity target) {
