@@ -87,3 +87,6 @@
 - **T5-03** - `26ccc9a` - `fix: keep Francisco renderer scale from leaking to other entities`
   - Reason: `ClientModEvents` and all three model files audited clean. Found a real client bug in `FranciscoDwellerRenderer.render()`: it scaled the pose stack before calling `super.render()`, but GeckoLib 4.4.2's `GeoEntityRenderer.render` pushes/pops its own pose, so the extra scale persisted and distorted every entity rendered after Francisco. Wrapped the scale in `poseStack.pushPose()` / `poseStack.popPose()` with an explanatory comment.
   - Verification: `./gradlew.bat build --no-daemon` -> **BUILD SUCCESSFUL in 24s**.
+
+- **T5-04** - audit only (no code change) - no debug leftovers
+  - Scanned every `.java`, `.json` and `.toml` under `src` for `TODO`, `FIXME`, `XXX`, `HACK`, `System.out`, `System.err` and `printStackTrace`. No matches in Java source or config/data files. The only regex hits were two Portuguese lore strings in `lang/pt_br.json` ("Todo amuleto...") - false positives, left unchanged.

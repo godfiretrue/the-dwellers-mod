@@ -69,7 +69,7 @@ Baseline build: PASS (`BUILD SUCCESSFUL in 5m 17s`) on `main` state before edits
 - [x] T5-01 [MED] Update README.md with configuration section documenting all config options and defaults.
 - [x] T5-02 [MED] Audit `DwellerCommand` permission levels, argument handling, and feedback messages; fix issues.
 - [x] T5-03 [MED] Audit `ClientModEvents` for client-only safety (no server casts, correct render registration).
-- [ ] T5-04 [LOW] Final TODO/FIXME/System.out/printStackTrace scan; remove any debug leftovers.
+- [x] T5-04 [LOW] Final TODO/FIXME/System.out/printStackTrace scan; remove any debug leftovers.
 - [ ] T5-05 [LOW] Final full `gradlew.bat build` verification and working-tree cleanliness check.
 
 ---
