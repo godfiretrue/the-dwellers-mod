@@ -1368,13 +1368,18 @@ public class FranciscoDwellerEntity extends Monster implements GeoAnimatable {
                 server.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 2, getZ(), 80, 4, 4, 4, 0.05);
                 server.sendParticles(ParticleTypes.SOUL, getX(), getY() + 2, getZ(), 50, 3, 2, 3, 0.03);
 
+                // Capture the killer before clearing the target: getDeathSound()
+                // is where we stop navigation, but the advancement needs the
+                // player who actually landed the finishing blow.
+                var victim = getTarget();
+
                 // Clear target and stop navigation
                 setTarget(null);
                 getNavigation().stop();
                 setBossState(BossState.DEAD);
 
                 // Award defeat advancement to tracking player
-                if (getTarget() instanceof ServerPlayer sp) {
+                if (victim instanceof ServerPlayer sp) {
                     var adv = sp.server.getAdvancements().getAdvancement(
                             new ResourceLocation("the_dwellers:defeat_worldroot_colossus"));
                     if (adv != null) {
