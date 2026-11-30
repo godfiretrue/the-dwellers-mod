@@ -53,3 +53,8 @@
 
 - **T3-04** — audit only (no commit) — client/server safety verified
   - Reason: audited all 11 `(ServerLevel)`/`server()`/`(ServerPlayer)` cast sites in entity code. `Kauan.tick()` and `Francisco.handleBossMusic()` both return on `level().isClientSide` before any server cast; `hurt()`/`doHurtTarget()` and AI goals are server-only. No unsafe client-side casts found.
+
+- **T4-01, T4-02** - `1e6e5b4` - `feat: expose dweller stats and stalk timing in config`
+  - Reason: health/attack/speed multipliers were hardcoded in each entity's `createAttributes()`, and Kauan's stalk meter gain/loss were magic numbers. Added `health_multiplier`, `damage_multiplier`, `speed_multiplier` to each `DwellerConfig` section and a new `stalking` section with `meter_gain_per_tick` / `meter_loss_on_look_per_tick`, then wired all five into the entity attribute suppliers and Kauan's tick. Defaults preserve original behavior exactly (1.0 multipliers, 0.005 gain, 0.015 loss).
+  - Note: first build attempt failed with `incompatible types: Double cannot be converted to float` on the two `Math.max/min` lines; fixed by using `Double.floatValue()` on the config value and float literals in `Math.max/min`. Build failure count for this task: 1/3.
+  - Verification: `./gradlew.bat build --no-daemon` -> **BUILD SUCCESSFUL in 24s**.

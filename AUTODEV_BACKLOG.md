@@ -54,8 +54,8 @@ Baseline build: PASS (`BUILD SUCCESSFUL in 5m 17s`) on `main` state before edits
 
 ## Track 4 — Configuration & Content Integrity
 
-- [ ] T4-01 [MED] Expose stalk duration as a config value with default + comment, read via `ModConfig` (keep centralized pattern).
-- [ ] T4-02 [MED] Expose health/attack/speed multipliers config for dwellers with sensible defaults + comments.
+- [x] T4-01 [MED] Expose stalk duration as a config value with default + comment, read via `ModConfig` (keep centralized pattern).
+- [x] T4-02 [MED] Expose health/attack/speed multipliers config for dwellers with sensible defaults + comments.
 - [ ] T4-03 [MED] Audit `assets/the_dwellers/sounds.json` keys against `ModSounds` registrations and actual `.ogg` files; fix mismatches.
 - [ ] T4-04 [MED] Audit `lang/en_us.json` vs `lang/pt_br.json` for key parity; add missing translations.
 - [ ] T4-05 [MED] Audit item registrations vs lang keys + item models (`models/item/*.json`); fix missing entries.
