@@ -30,6 +30,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -57,6 +59,26 @@ public class HorrorDirector {
 
     public static HorrorDirector get(ServerLevel level) {
         return INSTANCES.computeIfAbsent(level, HorrorDirector::new);
+    }
+
+    /**
+     * Drop the director when its dimension unloads. A WeakHashMap would not fix
+     * this: the value holds a strong reference back to its ServerLevel key, so
+     * the entry would never be collectable. Explicit removal is required.
+     */
+    @SubscribeEvent
+    public static void onWorldUnload(LevelEvent.Unload event) {
+        if (!(event.getLevel() instanceof ServerLevel server)) return;
+        HorrorDirector director = INSTANCES.remove(server);
+        if (director != null) {
+            director.sessions.clear();
+            director.pendingSignals.clear();
+        }
+    }
+
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) {
+        INSTANCES.values().removeIf(director -> director.level.getServer() == event.getServer());
     }
 
     @SubscribeEvent
