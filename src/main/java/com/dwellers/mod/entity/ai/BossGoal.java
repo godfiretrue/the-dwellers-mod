@@ -117,12 +117,16 @@ public class BossGoal extends Goal {
 
         // Execute selected attack
         if (selectedAttack >= 0) {
-            executeAttack(selectedAttack, target, dist);
-            lastAttack = selectedAttack;
+            // Keep the executed attack in a local: selectedAttack is cleared
+            // below before the recovery check, which previously made this
+            // condition always true and gave the boss recovery after every hit.
+            int executed = selectedAttack;
+            executeAttack(executed, target, dist);
+            lastAttack = executed;
             selectedAttack = -1;
             approachPhase = true;
             // After heavy attacks, enter recovery
-            if (selectedAttack != AT_MELEE_COMBO) {
+            if (executed != AT_MELEE_COMBO) {
                 recoveryTicks = RECOVERY_TICKS;
             }
             selectAttack();
