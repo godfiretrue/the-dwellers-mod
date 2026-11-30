@@ -102,7 +102,6 @@ public class FranciscoDwellerEntity extends Monster implements GeoAnimatable {
     private int coreBreakStunTimer = 0;
 
     // Boss music tracking
-    private int musicTick = 0;
     private boolean musicStarted = false;
     private BossState lastMusicState = BossState.NORMAL;
 
@@ -115,9 +114,6 @@ public class FranciscoDwellerEntity extends Monster implements GeoAnimatable {
     // Recovery window after heavy attacks
     private int bossRecoveryTicks = 0;
 
-    // Emergency combo tracking (final rage)
-    private int emergencyComboStep = -1;
-    private int emergencyComboTimer = 0;
     private final ServerBossEvent bossEvent = new ServerBossEvent(
             Component.translatable("boss.the_dwellers.worldroot_colossus"),
             BossEvent.BossBarColor.RED,
@@ -220,7 +216,6 @@ public class FranciscoDwellerEntity extends Monster implements GeoAnimatable {
     private void startTransform() {
         setBossState(BossState.TRANSFORMING);
         transformTimer = 0;
-        setTarget(getTarget());
         getNavigation().stop();
         setDeltaMovement(Vec3.ZERO);
         playSound(ModSounds.FRANCISCO_BOSS_TRANSFORM.get(), 6.0f, 0.8f);

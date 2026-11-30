@@ -20,7 +20,10 @@ public class AmbushGoal extends Goal {
     private final EnzoDwellerEntity entity;
     private EnzoDwellerEntity.AmbushPhase phase = EnzoDwellerEntity.AmbushPhase.STALKING;
     private int stateTimer = 0;
-    private int ambushCooldown = 0;
+    // Absolute tick at which another ambush may start. Using a timestamp keeps
+    // canUse() side-effect free and lets the cooldown elapse while this goal
+    // is not running.
+    private int ambushReadyTick = 0;
     private int feintCount = 0;
     private int playerStillTimer = 0;
 
@@ -41,10 +44,7 @@ public class AmbushGoal extends Goal {
         double dist = entity.distanceTo(target);
         if (dist > STALK_RADIUS + 5) return false;
 
-        if (ambushCooldown > 0) {
-            ambushCooldown--;
-            return false;
-        }
+        if (entity.tickCount < ambushReadyTick) return false;
         return dist <= STALK_RADIUS + 5;
     }
 
@@ -77,7 +77,6 @@ public class AmbushGoal extends Goal {
         if (target instanceof Player player) {
             boolean looking = entity.isPlayerLookingAtMe(player);
             boolean los = entity.hasLineOfSight(player);
-            boolean distracted = entity.isPlayerDistracted(player);
             boolean bright = entity.level().getBrightness(LightLayer.BLOCK, entity.blockPosition()) > 7;
 
             if (bright) {
@@ -255,7 +254,7 @@ public class AmbushGoal extends Goal {
         if (stateTimer > 20 || dist > STALK_RADIUS) {
             phase = EnzoDwellerEntity.AmbushPhase.RETREAT;
             stateTimer = 0;
-            ambushCooldown = 100 + entity.getRandom().nextInt(80);
+            ambushReadyTick = entity.tickCount + 100 + entity.getRandom().nextInt(80);
             return;
         }
 
