@@ -218,8 +218,8 @@ public class HorrorDirector {
         BlockPos pos = player.blockPosition();
         boolean inCave = !level.canSeeSky(pos) && pos.getY() < 40;
 
-        if (level.isClientSide) return;
-        ServerLevel server = (ServerLevel) level;
+        // The director is server-only, so no side check or cast is needed.
+        ServerLevel server = level;
 
         switch (eventType) {
             case FAKE_CAVE_IN -> {
@@ -403,12 +403,18 @@ public class HorrorDirector {
 
     private void updatePlayerSessions() {
         for (ServerPlayer player : level.players()) {
+            // Don't allocate a session for dead players; they are pruned below.
+            if (!player.isAlive()) continue;
             PlayerSession session = sessions.computeIfAbsent(
                     player.getUUID(), uuid -> new PlayerSession(player));
 
+            // The cache timer counts ticks, so it must be ticked every tick to
+            // actually refresh every 60 ticks (previously it was only called
+            // every 10 ticks, giving a 600-tick refresh).
+            session.updateCache();
+
             if (tickCounter % 10 != 0) continue;
 
-            session.updateCache();
             session.update();
             session.maybeEmitDreadEffect();
         }
@@ -526,19 +532,6 @@ public class HorrorDirector {
             if (roll < cumulative) return c;
         }
         return candidates.get(candidates.size() - 1);
-    }
-
-    private int countNearbyCampfires(ServerPlayer player) {
-        BlockPos center = player.blockPosition();
-        int count = 0;
-        for (int x = -10; x <= 10; x++)
-            for (int z = -10; z <= 10; z++)
-                for (int y = -2; y <= 2; y++) {
-                    BlockPos pos = center.offset(x, y, z);
-                    var state = level.getBlockState(pos);
-                    if (state.is(Blocks.CAMPFIRE) || state.is(Blocks.SOUL_CAMPFIRE)) count++;
-                }
-        return count;
     }
 
     private BlockPos findSpawnPosition(ServerPlayer player, DwellerType type) {
@@ -1122,22 +1115,31 @@ public class HorrorDirector {
         private void refreshCache() {
             cachedLightSourcePositions = new ArrayList<>();
             BlockPos center = player.blockPosition();
-            int count = 0;
-            for (int x = -8; x <= 8; x++)
-                for (int z = -8; z <= 8; z++)
+            int lightCount = 0;
+            int campfireCount = 0;
+            // Single pass over the larger (campfire) radius. Light sources are
+            // still only counted within their original radius of 8, so the
+            // gameplay values are unchanged while we avoid a second scan.
+            for (int x = -10; x <= 10; x++) {
+                boolean nearForLight = Math.abs(x) <= 8;
+                for (int z = -10; z <= 10; z++) {
+                    boolean lightCell = nearForLight && Math.abs(z) <= 8;
                     for (int y = -2; y <= 2; y++) {
                         BlockPos pos = center.offset(x, y, z);
                         var state = level.getBlockState(pos);
-                        if (state.is(Blocks.TORCH) || state.is(Blocks.WALL_TORCH) ||
+                        if (lightCell && (state.is(Blocks.TORCH) || state.is(Blocks.WALL_TORCH) ||
                                 state.is(Blocks.LANTERN) || state.is(Blocks.SOUL_LANTERN) ||
                                 state.is(Blocks.CANDLE) || state.is(Blocks.SOUL_TORCH) ||
-                                state.is(Blocks.SOUL_WALL_TORCH)) {
-                            count++;
+                                state.is(Blocks.SOUL_WALL_TORCH))) {
+                            lightCount++;
                             cachedLightSourcePositions.add(pos);
                         }
+                        if (state.is(Blocks.CAMPFIRE) || state.is(Blocks.SOUL_CAMPFIRE)) campfireCount++;
                     }
-            cachedLightSources = count;
-            cachedCampfires = countNearbyCampfires(player);
+                }
+            }
+            cachedLightSources = lightCount;
+            cachedCampfires = campfireCount;
         }
 
         EncounterStage getEncounterStage() {
