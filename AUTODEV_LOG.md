@@ -75,3 +75,15 @@
   - Reason: `witness_francisco_boss` and `encounter_francisco` used `minecraft:impossible` triggers and were never granted by code. Because `break_worldroot_core`, `defeat_worldroot_colossus` and `survive_worldroot_colossus` hang off that branch, the entire narrative boss chain was effectively unobtainable.
   - Fix: added a `awardMilestone(ServerPlayer, String)` helper that grants all remaining criteria of a named mod advancement, called it from `startSeenByPlayer` (encounter, plus witness when the boss is active) and from `startTransform` for nearby players who watch the transformation.
   - Verification: `./gradlew.bat build --no-daemon` -> **BUILD SUCCESSFUL in 1m 7s**.
+
+- **T5-01** - `5ad0cfc` - `docs: document configuration options and defaults`
+  - Reason: the README listed features but gave no guidance for the large TOML config added earlier in the sprint. Added a `Configuration` section documenting `config/the_dwellers-common.toml` and every option with its default: director toggles/cooldowns/dimension+biome filters, per-dweller spawn and stat multipliers, boss tuning, stalking meter rates, accessibility switches, griefing/blacklist and the unbreakable block tag.
+  - Verification: `./gradlew.bat build --no-daemon` -> **BUILD SUCCESSFUL in 55s**.
+
+- **T5-02** - `4d29dd5` - `refactor: tighten dweller command arguments and feedback`
+  - Reason: `forceSpawn()` matched dweller names by substring (`path.contains("francisco")`), so an unrelated namespace such as `other:francisco_like` would be accepted. Now requires the `the_dwellers` namespace and an exact name after stripping `_dweller`, and reports valid names on failure. Also raised the `cooldown` argument cap from 24000 to 48000 to match `ModConfig` and removed a duplicated `getLikelyNextDweller()` call in `debug()`. Permission level 2 for the root command was audited and left unchanged.
+  - Verification: `./gradlew.bat build --no-daemon` -> **BUILD SUCCESSFUL in 29s**.
+
+- **T5-03** - `26ccc9a` - `fix: keep Francisco renderer scale from leaking to other entities`
+  - Reason: `ClientModEvents` and all three model files audited clean. Found a real client bug in `FranciscoDwellerRenderer.render()`: it scaled the pose stack before calling `super.render()`, but GeckoLib 4.4.2's `GeoEntityRenderer.render` pushes/pops its own pose, so the extra scale persisted and distorted every entity rendered after Francisco. Wrapped the scale in `poseStack.pushPose()` / `poseStack.popPose()` with an explanatory comment.
+  - Verification: `./gradlew.bat build --no-daemon` -> **BUILD SUCCESSFUL in 24s**.
