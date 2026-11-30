@@ -22,7 +22,7 @@ Baseline build: PASS (`BUILD SUCCESSFUL in 5m 17s`) on `main` state before edits
 
 - [x] T1-01 [HIGH] Guard `HorrorDirector.getAdjustedCooldown()` (lines ~861-873) against zero/small ranges. `random.nextInt(range/4)`, `/3`, `/2` and `random.nextInt(range)` throw `IllegalArgumentException` when `range == max-min` is 0. Clamp `range = Math.max(1, max-min)` and divisors with `Math.max(1, ...)`.
 - [x] T1-02 [HIGH] Fix boss advancement never awarded: `FranciscoDwellerEntity.getDeathSound()` (lines ~1364-1393) calls `setTarget(null)` at ~1372 BEFORE `getTarget() instanceof ServerPlayer` at ~1377, so `defeat_worldroot_colossus` never fires. Capture `LivingEntity victim = getTarget()` before clearing.
-- [ ] T1-03 [HIGH] Fix `HorrorDirector` static `INSTANCES` HashMap leak (line ~40): add `@SubscribeEvent` handler for `WorldEvent.Unload` (and `ServerStoppedEvent`) to remove the level and clear its sessions/signals.
+- [x] T1-03 [HIGH] Fix `HorrorDirector` static `INSTANCES` HashMap leak (line ~40): add `@SubscribeEvent` handler for `WorldEvent.Unload` (and `ServerStoppedEvent`) to remove the level and clear its sessions/signals.
 - [x] T1-04 [MED] Enforce `min < max` in `ModConfig.validateConfig()` (defense in depth for T1-01); currently only swaps `min>max`, allowing `min==max`.
 - [ ] T1-05 [MED] Audit all `@Mod.EventBusSubscriber` / `@SubscribeEvent` registrations for correct bus and static handlers; fix any that would silently never fire.
 

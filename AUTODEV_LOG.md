@@ -22,3 +22,7 @@
 - **T1-02 + T2-08** — `fb09594` — `fix: award boss defeat advancement before clearing target`
   - Reason: `getDeathSound()` called `setTarget(null)` then checked `getTarget() instanceof ServerPlayer`, so the advancement was unreachable. Captured `var victim = getTarget()` before clearing. T2-08 verified: `die()` awards the survive advancement before `super.die(source)`, so it is correct as-is (no code change).
   - Verification: `./gradlew.bat build --no-daemon` → **BUILD SUCCESSFUL in 24s**.
+
+- **T1-03** — `e720ccc` — `fix: release HorrorDirector instances on level unload and server stop`
+  - Reason: static `INSTANCES` map grew forever across dimension unloads/restarts in one JVM. Added `LevelEvent.Unload` handler (removes the director + clears sessions/signals) and `ServerStoppedEvent` handler. Note: `WeakHashMap` would NOT work — each director holds a strong ref to its `ServerLevel` key, creating a strong key→value→key cycle. Forge 1.20.1 uses `net.minecraftforge.event.level.LevelEvent.Unload` with `getLevel()` (not the old `event.world.WorldEvent`/`getWorld()`); first build attempt failed on that import and was corrected.
+  - Verification: `./gradlew.bat build --no-daemon` → **BUILD SUCCESSFUL in 22s**.
