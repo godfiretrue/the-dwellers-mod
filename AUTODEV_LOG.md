@@ -30,3 +30,7 @@
 - **T2-01** — `696354c` — `fix: only apply boss recovery after heavy attacks`
   - Reason: `selectedAttack = -1` was assigned before `if (selectedAttack != AT_MELEE_COMBO)`, so the check always compared `-1` and the boss entered recovery after every attack, including light combos. Preserved the executed id in a local `executed`.
   - Verification: `./gradlew.bat build --no-daemon` → **BUILD SUCCESSFUL in 22s**.
+
+- **T1-05** — `7ac1a8b` — `fix: register commands on the Forge event bus`
+  - Reason: `RegisterCommandsEvent` fires on the FORGE bus but `DwellerCommand` used the default MOD bus, so `/thedwellers` was never registered. Audited all 6 `@Mod.EventBusSubscriber` classes: ClientModEvents/ModConfig/ModEntities/ModCreativeTab correctly use MOD, HorrorDirector correctly uses FORGE.
+  - Verification: `./gradlew.bat build --no-daemon` → **BUILD SUCCESSFUL in 21s**.
