@@ -31,11 +31,11 @@ Baseline build: PASS (`BUILD SUCCESSFUL in 5m 17s`) on `main` state before edits
 ## Track 2 — AI & Gameplay Correctness
 
 - [x] T2-01 [HIGH] Fix `BossGoal` recovery bug: `selectedAttack = -1` at line ~122 happens before `if (selectedAttack != AT_MELEE_COMBO)` at ~125, so recoveryTicks is ALWAYS set. Capture `boolean wasHeavy` before resetting.
-- [ ] T2-02 [MED] Remove dead self-assignment `setTarget(getTarget());` in `FranciscoDwellerEntity.startTransform()` (line ~223).
-- [ ] T2-03 [MED] Move `ambushCooldown` decrement out of `AmbushGoal.canUse()` predicate (lines ~44-47) into `tick()`; predicates are called repeatedly and cause side effects.
-- [ ] T2-04 [LOW] Remove unused `distracted` local in `AmbushGoal` (~line 80) if confirmed unused.
+- [x] T2-02 [MED] Remove dead self-assignment `setTarget(getTarget());` in `FranciscoDwellerEntity.startTransform()` (line ~223).
+- [x] T2-03 [MED] Move `ambushCooldown` decrement out of `AmbushGoal.canUse()` predicate (lines ~44-47) into `tick()`; predicates are called repeatedly and cause side effects.
+- [x] T2-04 [LOW] Remove unused `distracted` local in `AmbushGoal` (~line 80) if confirmed unused.
 - [ ] T2-05 [MED] Resolve `StalkerGoal` DISAPPEARED dead code: `doDisappear()` calls `entity.discard()` so `handleDisappeared()` / `findReappear()` are unreachable. Pick canonical behavior; remove dead code OR implement proper vanish/reappear (invisible + timer).
-- [ ] T2-06 [LOW] Remove unused private fields/imports in `FranciscoDwellerEntity` (`musicTick`, `emergencyComboStep`, `emergencyComboTimer`) after grep verification.
+- [x] T2-06 [LOW] Remove unused private fields/imports in `FranciscoDwellerEntity` (`musicTick`, `emergencyComboStep`, `emergencyComboTimer`) after grep verification.
 - [ ] T2-07 [MED] Guard `BreakBlockGoal` against unbreakable blocks: skip when `state.getDestroySpeed(level, pos) < 0` (bedrock) in addition to tag blacklist.
 - [x] T2-08 [MED] Verify `FranciscoDwellerEntity.die()` (line ~1396) advancement loop ordering relative to `super.die()`; award before entity is removed if needed.
 

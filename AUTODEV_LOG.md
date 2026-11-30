@@ -34,3 +34,7 @@
 - **T1-05** — `7ac1a8b` — `fix: register commands on the Forge event bus`
   - Reason: `RegisterCommandsEvent` fires on the FORGE bus but `DwellerCommand` used the default MOD bus, so `/thedwellers` was never registered. Audited all 6 `@Mod.EventBusSubscriber` classes: ClientModEvents/ModConfig/ModEntities/ModCreativeTab correctly use MOD, HorrorDirector correctly uses FORGE.
   - Verification: `./gradlew.bat build --no-daemon` → **BUILD SUCCESSFUL in 21s**.
+
+- **T2-02, T2-03, T2-04, T2-06** — `31feab4` — `refactor: remove dead code and fix ambush cooldown side effect`
+  - Reason: `startTransform()` had a no-op `setTarget(getTarget())`; `musicTick`, `emergencyComboStep`, `emergencyComboTimer` were never read; `AmbushGoal.canUse()` mutated `ambushCooldown` (goal predicates must be side-effect free) and an unused `distracted` local was computed. Replaced the countdown with an absolute `ambushReadyTick` timestamp so it still elapses while the goal is inactive.
+  - Verification: `./gradlew.bat build --no-daemon` → **BUILD SUCCESSFUL in 23s**.
