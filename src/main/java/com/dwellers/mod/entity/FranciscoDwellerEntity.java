@@ -39,6 +39,7 @@ import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LightLayer;
@@ -607,8 +608,13 @@ public class FranciscoDwellerEntity extends Monster implements GeoAnimatable {
         bossAttackCooldown = 80;
     }
 
+    /** Server operators can disable all mob block damage with the vanilla gamerule. */
+    private boolean canGrief() {
+        return level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
+    }
+
     private void breakBossBlocks(ServerLevel server, int radius, int maxBlocks) {
-        if (!ModConfig.FRANCISCO_BOSS.griefing.get()) return;
+        if (!ModConfig.FRANCISCO_BOSS.griefing.get() || !canGrief()) return;
         BlockPos origin = blockPosition();
         int broken = 0;
 
@@ -891,7 +897,7 @@ public class FranciscoDwellerEntity extends Monster implements GeoAnimatable {
     }
 
     private void breakBlocksInCone(Vec3 direction, double radius, double angleDeg) {
-        if (!ModConfig.ALLOW_GRIEFING.get()) return;
+        if (!ModConfig.ALLOW_GRIEFING.get() || !canGrief()) return;
         Level level = level();
         BlockPos origin = blockPosition();
         double angleRad = Math.toRadians(angleDeg);
@@ -941,7 +947,7 @@ public class FranciscoDwellerEntity extends Monster implements GeoAnimatable {
 
     private void doEnvironmentDamage() {
         Level level = level();
-        if (level.isClientSide) return;
+        if (level.isClientSide || !canGrief()) return;
         BlockPos center = blockPosition();
         int radius = 2;
 
@@ -963,7 +969,7 @@ public class FranciscoDwellerEntity extends Monster implements GeoAnimatable {
     }
 
     private void doForestChaseDestruction() {
-        if (!ModConfig.ALLOW_GRIEFING.get()) return;
+        if (!ModConfig.ALLOW_GRIEFING.get() || !canGrief()) return;
         Level level = level();
         BlockPos center = blockPosition();
         for (int dx = -3; dx <= 3; dx++)
@@ -1055,7 +1061,7 @@ public class FranciscoDwellerEntity extends Monster implements GeoAnimatable {
     }
 
     private void tryBreakEntrance(Player player) {
-        if (!ModConfig.ALLOW_GRIEFING.get()) return;
+        if (!ModConfig.ALLOW_GRIEFING.get() || !canGrief()) return;
         entranceBreakTimer++;
         if (entranceBreakTimer < 20) return;
         entranceBreakTimer = 0;
@@ -1315,6 +1321,7 @@ public class FranciscoDwellerEntity extends Monster implements GeoAnimatable {
     }
 
     private void extinguishNearbyTorches() {
+        if (!canGrief()) return;
         Level level = level();
         BlockPos center = blockPosition();
         for (int x = -10; x <= 10; x++)

@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -29,6 +30,9 @@ public class BreakBlockGoal extends Goal {
 
     @Override
     public boolean canUse() {
+        // The vanilla gamerule is the server operator's final say on block damage,
+        // even when the mod's own griefing config is enabled.
+        if (!entity.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) return false;
         return entity.getTarget() != null && entity.distanceTo(entity.getTarget()) < 30;
     }
 
