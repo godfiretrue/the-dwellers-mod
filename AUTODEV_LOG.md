@@ -103,3 +103,8 @@
   - Reason: `HorrorDirector.doActualSpawn()` constructed the entity with `entityType.create(level)`, positioned it, set its target, played all the spawn VFX/SFX, and then returned. In Minecraft `EntityType.create(Level)` only constructs the entity object; it must be registered with the level via `addFreshEntity`. As a result the HorrorDirector - the mod's primary spawning system - never spawned a single dweller. All VFX fired with no mob behind them.
   - Fix: added `level.addFreshEntity(entity);` immediately after positioning and target assignment, before difficulty buffs/effects are applied.
   - Verification: `./gradlew.bat build --no-daemon` -> **BUILD SUCCESSFUL in 24s**.
+
+- **T5-08** - `4db3266` - `fix: respect zero spawn weights in director selection`
+  - Reason: environment modifiers can truncate weights to zero but zero-weight candidates were still added to the pool. With all weights zero, `Math.max(1, totalWeight)` made `nextInt` return 0 and the loop fell through to `return candidates.get(last)`, so setting every spawn weight to 0 still spawned a dweller - contradicting the config warning.
+  - Fix: early return when all three configured weights are <= 0, filter non-positive candidates after modifiers, use the now-guaranteed-positive `totalWeight` directly, and return null instead of a zero-weight fallback. All three callers already handle null.
+  - Verification: `./gradlew.bat build --no-daemon` -> **BUILD SUCCESSFUL in 27s**.
