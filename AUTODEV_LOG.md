@@ -122,3 +122,6 @@
 - **T5-11** - `5fae840` - `fix: respect mobGriefing gamerule when dwellers break blocks`
   - Reason: all block-breaking paths (`BreakBlockGoal` plus Francisco's boss slam, cone break, foliage damage, forest chase, entrance breaking and torch extinguishing) only checked the mod's own config flags, so dwellers kept destroying blocks even with the vanilla `mobGriefing` gamerule disabled. Added a `canGrief()` helper reading `GameRules.RULE_MOBGRIEFING` and combined it with every existing config check. Torch extinguishing is gated too: with mobGriefing off, no block should be removed, even as counterplay.
   - Verification: `./gradlew.bat build --no-daemon` -> **BUILD SUCCESSFUL in 38s**.
+
+- **T5-12** - closed as invalid (no commit, no code change) - false-positive audit finding
+  - A previous audit claimed `src/main/java/com/dwellers/mod/item/SonarItem.java` existed but was unregistered. Direct verification (`Get-ChildItem -Recurse src/main/java -Filter "*Sonar*"` and `Select-String -Pattern "Sonar|sonar"` over all Java sources) returned no results: there is no SonarItem class anywhere in the repo. Marked the task complete with an explanatory note rather than leaving a permanently unchecked, impossible task. No build run needed because no source was changed.

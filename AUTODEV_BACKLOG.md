@@ -77,7 +77,7 @@ Baseline build: PASS (`BUILD SUCCESSFUL in 5m 17s`) on `main` state before edits
 - [x] T5-08 [MED] HorrorDirector.selectDweller() keeps zero-weight candidates; when all spawn weights are 0, `random.nextInt(Math.max(1, totalWeight))` yields 0 and the fall-through still spawns the last candidate. Filter non-positive weights and return null when none remain.
 - [x] T5-06 [MED] Config multipliers are read inside static `createAttributes()` (shared `AttributeSupplier` built at registration), so `health/damage/speed_multiplier` may not take effect and cannot react to config changes. Apply multipliers per entity at construction and update Francisco's runtime `setBaseValue()` literals so they persist.
 - [x] T5-11 [MED] Block breaking ignores the vanilla `mobGriefing` gamerule. Guard `BreakBlockGoal` and all of Francisco's direct `destroyBlock` paths (boss blocks, cone, foliage, forest chase, entrance, torch extinguish) with `GameRules.RULE_MOBGRIEFING`.
-- [ ] T5-12 [LOW] `SonarItem.java` is a complete right-click dweller-reveal item but is never registered (no item, lang keys, model or recipe). Register it so the content is actually obtainable.
+- [x] T5-12 [LOW] `SonarItem.java` is a complete right-click dweller-reveal item but is never registered (no item, lang keys, model or recipe). Register it so the content is actually obtainable. (CLOSED AS INVALID: no such class exists in the repo — false-positive audit finding, no code change needed.)
 
 ---
 
