@@ -71,6 +71,7 @@ Baseline build: PASS (`BUILD SUCCESSFUL in 5m 17s`) on `main` state before edits
 - [x] T5-03 [MED] Audit `ClientModEvents` for client-only safety (no server casts, correct render registration).
 - [x] T5-04 [LOW] Final TODO/FIXME/System.out/printStackTrace scan; remove any debug leftovers.
 - [ ] T5-05 [LOW] Final full `gradlew.bat build` verification and working-tree cleanliness check.
+- [x] T5-06 [MED] Config multipliers are read inside static `createAttributes()` (shared `AttributeSupplier` built at registration), so `health/damage/speed_multiplier` may not take effect and cannot react to config changes. Apply multipliers per entity at construction and update Francisco's runtime `setBaseValue()` literals so they persist.
 
 ---
 

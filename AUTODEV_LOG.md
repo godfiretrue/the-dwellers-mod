@@ -90,3 +90,8 @@
 
 - **T5-04** - audit only (no code change) - no debug leftovers
   - Scanned every `.java`, `.json` and `.toml` under `src` for `TODO`, `FIXME`, `XXX`, `HACK`, `System.out`, `System.err` and `printStackTrace`. No matches in Java source or config/data files. The only regex hits were two Portuguese lore strings in `lang/pt_br.json` ("Todo amuleto...") - false positives, left unchanged.
+
+- **T5-06** - `c29373d` - `fix: apply dweller stat multipliers at spawn time`
+  - Reason: `ModEntities.onAttributeCreate()` builds one shared `AttributeSupplier` per entity from static `createAttributes()` during `EntityAttributeCreationEvent`, before the config file is read. Multipliers read there would be baked in as defaults and could never change. Additionally, Francisco rewrote MOVEMENT_SPEED every tick in `aiStep()` and set speed/damage in `enterFinalRage()`, which would overwrite any constructor-level multiplier.
+  - Fix: `createAttributes()` now holds plain vanilla defaults; each entity constructor applies `health/damage/speed_multiplier` to its own attribute instance and resets health to the new max. Francisco's four runtime `setBaseValue()` sites (chase, idle, final rage) now multiply their literals by the same config value. `finishTransform()` derives boss health from the already-multiplied `getMaxHealth()`, so the boss health multiplier is applied exactly once.
+  - Verification: `./gradlew.bat build --no-daemon` -> **BUILD SUCCESSFUL in 37s**.
