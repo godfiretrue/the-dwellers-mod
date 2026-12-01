@@ -95,3 +95,6 @@
   - Reason: `ModEntities.onAttributeCreate()` builds one shared `AttributeSupplier` per entity from static `createAttributes()` during `EntityAttributeCreationEvent`, before the config file is read. Multipliers read there would be baked in as defaults and could never change. Additionally, Francisco rewrote MOVEMENT_SPEED every tick in `aiStep()` and set speed/damage in `enterFinalRage()`, which would overwrite any constructor-level multiplier.
   - Fix: `createAttributes()` now holds plain vanilla defaults; each entity constructor applies `health/damage/speed_multiplier` to its own attribute instance and resets health to the new max. Francisco's four runtime `setBaseValue()` sites (chase, idle, final rage) now multiply their literals by the same config value. `finishTransform()` derives boss health from the already-multiplied `getMaxHealth()`, so the boss health multiplier is applied exactly once.
   - Verification: `./gradlew.bat build --no-daemon` -> **BUILD SUCCESSFUL in 37s**.
+
+- **T5-05** - verification only (no separate commit) - final build and tree check
+  - `./gradlew.bat build --no-daemon` -> **BUILD SUCCESSFUL in 19s**; `git status --short` empty (clean working tree).
