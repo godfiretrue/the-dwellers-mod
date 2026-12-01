@@ -810,22 +810,55 @@ public class HorrorDirector {
             case ENZO -> ModEntities.ENZO_DWELLER.get();
         };
 
-        var entity = entityType.create(level);
-        if (entity == null) return;
+        ModConfig.DwellerConfig dwellerConfig = switch (signal.type) {
+            case FRANCISCO -> ModConfig.FRANCISCO;
+            case KAUAN -> ModConfig.KAUAN;
+            case ENZO -> ModConfig.ENZO;
+        };
 
-        entity.moveTo(signal.pos.getX() + 0.5, signal.pos.getY(), signal.pos.getZ() + 0.5,
-                random.nextFloat() * 360, 0);
-        entity.setTarget(signal.player);
-        // EntityType.create only constructs the mob; without addFreshEntity it is
-        // never registered with the level and the director spawns nothing at all.
-        level.addFreshEntity(entity);
+        // min_group/max_group are per-dweller, but the global simultaneous cap is
+        // authoritative: it bounds how many mobs a single event may introduce.
+        int minGroup = Math.max(1, dwellerConfig.minGroup.get());
+        int maxGroup = Math.max(minGroup, dwellerConfig.maxGroup.get());
+        // The current signal is still counted as pending, so add one to its budget.
+        int budget = Math.max(1, ModConfig.DIRECTOR.maxSimultaneousDwellers.get()
+                - countActiveDwellers(signal.player) + 1);
+        int groupSize = Math.min(budget, minGroup
+                + (maxGroup > minGroup ? random.nextInt(maxGroup - minGroup + 1) : 0));
 
         Difficulty diff = level.getDifficulty();
-        if (diff == Difficulty.HARD) {
-            entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 6000, 1, false, false));
-            entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 6000, 1, false, false));
-        } else if (diff == Difficulty.NORMAL) {
-            entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 3000, 0, false, false));
+        for (int i = 0; i < groupSize; i++) {
+            var entity = entityType.create(level);
+            if (entity == null) continue;
+
+            BlockPos spawnPos = signal.pos;
+            if (i > 0) {
+                // Spread extra group members around the telegraphed position, but
+                // never replace the announced spot used for the spawn effects.
+                for (int attempt = 0; attempt < 8; attempt++) {
+                    BlockPos candidate = signal.pos.offset(
+                            random.nextInt(5) - 2, 0, random.nextInt(5) - 2);
+                    if (level.getBlockState(candidate).isAir()
+                            && level.getBlockState(candidate.below()).isSolid()) {
+                        spawnPos = candidate;
+                        break;
+                    }
+                }
+            }
+
+            entity.moveTo(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5,
+                    random.nextFloat() * 360, 0);
+            entity.setTarget(signal.player);
+            // EntityType.create only constructs the mob; without addFreshEntity it is
+            // never registered with the level and the director spawns nothing at all.
+            level.addFreshEntity(entity);
+
+            if (diff == Difficulty.HARD) {
+                entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 6000, 1, false, false));
+                entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 6000, 1, false, false));
+            } else if (diff == Difficulty.NORMAL) {
+                entity.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 3000, 0, false, false));
+            }
         }
 
         boolean inForest = level.getBiome(signal.pos).is(Biomes.FOREST) || level.getBiome(signal.pos).is(Biomes.DARK_FOREST)
