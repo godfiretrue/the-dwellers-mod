@@ -1099,9 +1099,21 @@ public class FranciscoDwellerEntity extends Monster implements GeoAnimatable {
     // === BOSS MUSIC ===
 
     private void handleBossMusic() {
-        if (!ModConfig.FRANCISCO_BOSS.musicEnabled.get()) return;
         if (level().isClientSide) return;
-        if (getTarget() == null || !(getTarget() instanceof ServerPlayer)) return;
+        // The accessibility setting must silence an already-playing track too,
+        // not only prevent new music from starting.
+        if (!ModConfig.FRANCISCO_BOSS.musicEnabled.get() || ModConfig.ACCESSIBILITY.reducedBossMusic.get()) {
+            if (musicStarted && getTarget() instanceof ServerPlayer sp) {
+                sp.connection.send(new ClientboundStopSoundPacket(
+                        ModSounds.FRANCISCO_BOSS_LOOP.get().getLocation(), getSoundSource()));
+                sp.connection.send(new ClientboundStopSoundPacket(
+                        ModSounds.FRANCISCO_BOSS_FINAL.get().getLocation(), getSoundSource()));
+                musicStarted = false;
+                lastMusicState = BossState.NORMAL;
+            }
+            return;
+        }
+        if (!(getTarget() instanceof ServerPlayer)) return;
 
         BossState state = getBossState();
         ServerPlayer player = (ServerPlayer) getTarget();
