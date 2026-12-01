@@ -98,3 +98,8 @@
 
 - **T5-05** - verification only (no separate commit) - final build and tree check
   - `./gradlew.bat build --no-daemon` -> **BUILD SUCCESSFUL in 19s**; `git status --short` empty (clean working tree).
+
+- **T5-07** - `4b6d50f` - `fix: add director-spawned dwellers to the world`
+  - Reason: `HorrorDirector.doActualSpawn()` constructed the entity with `entityType.create(level)`, positioned it, set its target, played all the spawn VFX/SFX, and then returned. In Minecraft `EntityType.create(Level)` only constructs the entity object; it must be registered with the level via `addFreshEntity`. As a result the HorrorDirector - the mod's primary spawning system - never spawned a single dweller. All VFX fired with no mob behind them.
+  - Fix: added `level.addFreshEntity(entity);` immediately after positioning and target assignment, before difficulty buffs/effects are applied.
+  - Verification: `./gradlew.bat build --no-daemon` -> **BUILD SUCCESSFUL in 24s**.
