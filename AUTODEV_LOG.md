@@ -125,3 +125,7 @@
 
 - **T5-12** - closed as invalid (no commit, no code change) - false-positive audit finding
   - A previous audit claimed `src/main/java/com/dwellers/mod/item/SonarItem.java` existed but was unregistered. Direct verification (`Get-ChildItem -Recurse src/main/java -Filter "*Sonar*"` and `Select-String -Pattern "Sonar|sonar"` over all Java sources) returned no results: there is no SonarItem class anywhere in the repo. Marked the task complete with an explanatory note rather than leaving a permanently unchecked, impossible task. No build run needed because no source was changed.
+
+- **T5-13** - `af427cf` - `feat: mix distant horror sounds at lower volume`
+  - Reason: `sounds.json` declared 61 sound events but none had a `volume` field, so distant/ambient cues were mixed at full strength regardless of the in-code attenuation. Added conservative volume values (0.45-0.80) to 25 distant/ambient events (distant steps/roars/whispers, breathing, presence, torch flicker, branch/wood creaks, false footsteps, heartbeat, static pulse, cave air, light-fail sting); close-range stings, impacts and boss music remain at 1.0. All 61 subtitle keys, sound ids and registrations preserved.
+  - Verification: `./gradlew.bat build --no-daemon` -> **BUILD SUCCESSFUL in 25s**.
