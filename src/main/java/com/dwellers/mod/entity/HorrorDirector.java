@@ -448,6 +448,10 @@ public class HorrorDirector {
         int kauanWeight = ModConfig.KAUAN.spawnWeight.get();
         int enzoWeight = ModConfig.ENZO.spawnWeight.get();
 
+        // Zero means "never spawn this dweller" - if all three are zero the
+        // director must stay idle, as the config validation warning promises.
+        if (franciscoWeight <= 0 && kauanWeight <= 0 && enzoWeight <= 0) return null;
+
         // Biome modifiers
         if (isForest) franciscoWeight = (int)(franciscoWeight * 2.5f);
         else franciscoWeight = (int)(franciscoWeight * 0.4f);
@@ -522,16 +526,20 @@ public class HorrorDirector {
         if (diff == Difficulty.EASY) candidates.removeIf(c -> c.type == DwellerType.FRANCISCO);
         if (diff == Difficulty.PEACEFUL) return null;
 
+        // Environment modifiers can truncate a positive config weight to zero;
+        // such a candidate must never win the weighted roll.
+        candidates.removeIf(c -> c.weight <= 0);
         if (candidates.isEmpty()) return null;
 
         int totalWeight = candidates.stream().mapToInt(c -> c.weight).sum();
-        int roll = random.nextInt(Math.max(1, totalWeight));
+        int roll = random.nextInt(totalWeight);
         int cumulative = 0;
         for (DwellerChoice c : candidates) {
             cumulative += c.weight;
             if (roll < cumulative) return c;
         }
-        return candidates.get(candidates.size() - 1);
+        // Unreachable for positive weights, but never spawn an excluded type.
+        return null;
     }
 
     private BlockPos findSpawnPosition(ServerPlayer player, DwellerType type) {
