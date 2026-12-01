@@ -124,13 +124,22 @@ public class FranciscoDwellerEntity extends Monster implements GeoAnimatable {
         super(type, level);
         this.setPersistenceRequired();
         this.setMaxUpStep(1.5f);
+        // The shared AttributeSupplier is built before the config file is read,
+        // so configured stats have to be applied to each entity instance.
+        this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(
+                120.0 * ModConfig.FRANCISCO.healthMultiplier.get());
+        this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(
+                0.28 * ModConfig.FRANCISCO.speedMultiplier.get());
+        this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(
+                15.0 * ModConfig.FRANCISCO.damageMultiplier.get());
+        this.setHealth(this.getMaxHealth());
     }
 
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 120.0 * ModConfig.FRANCISCO.healthMultiplier.get())
-                .add(Attributes.MOVEMENT_SPEED, 0.28 * ModConfig.FRANCISCO.speedMultiplier.get())
-                .add(Attributes.ATTACK_DAMAGE, 15.0 * ModConfig.FRANCISCO.damageMultiplier.get())
+                .add(Attributes.MAX_HEALTH, 120.0)
+                .add(Attributes.MOVEMENT_SPEED, 0.28)
+                .add(Attributes.ATTACK_DAMAGE, 15.0)
                 .add(Attributes.FOLLOW_RANGE, 80.0)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1.0)
                 .add(Attributes.ARMOR, 12.0)
@@ -621,8 +630,10 @@ public class FranciscoDwellerEntity extends Monster implements GeoAnimatable {
 
     public void enterFinalRage() {
         setBossState(BossState.FINAL_RAGE);
-        getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.32);
-        getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(25.0);
+        getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(
+                0.32 * ModConfig.FRANCISCO.speedMultiplier.get());
+        getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(
+                25.0 * ModConfig.FRANCISCO.damageMultiplier.get());
 
         Level level = level();
         if (level instanceof ServerLevel server) {
@@ -793,7 +804,8 @@ public class FranciscoDwellerEntity extends Monster implements GeoAnimatable {
             // Always chase fast
             if (getTarget() instanceof Player) {
                 double dist = distanceTo(getTarget());
-                getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(dist < 8 ? 0.38 : 0.35);
+                getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(
+                        (dist < 8 ? 0.38 : 0.35) * ModConfig.FRANCISCO.speedMultiplier.get());
 
                 if (dist < 15 && tickCount % 40 == 0 && random.nextInt(3) == 0) {
                     playSound(ModSounds.FRANCISCO_BREATH.get(), 3.0f, 0.6f + random.nextFloat() * 0.3f);
@@ -804,7 +816,8 @@ public class FranciscoDwellerEntity extends Monster implements GeoAnimatable {
                     doForestChaseDestruction();
                 }
             } else {
-                getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.28);
+                getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(
+                        0.28 * ModConfig.FRANCISCO.speedMultiplier.get());
             }
 
             if (onGround() && walkDist > stepCounter + 3) {

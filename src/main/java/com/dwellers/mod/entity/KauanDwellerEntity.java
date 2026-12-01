@@ -64,13 +64,22 @@ public class KauanDwellerEntity extends Monster implements GeoAnimatable {
     public KauanDwellerEntity(EntityType<? extends Monster> type, Level level) {
         super(type, level);
         this.setPersistenceRequired();
+        // Config is loaded after the shared AttributeSupplier is built, so the
+        // multipliers have to be applied to the individual entity here.
+        this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(
+                25.0 * ModConfig.KAUAN.healthMultiplier.get());
+        this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(
+                0.42 * ModConfig.KAUAN.speedMultiplier.get());
+        this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(
+                3.0 * ModConfig.KAUAN.damageMultiplier.get());
+        this.setHealth(this.getMaxHealth());
     }
 
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 25.0 * ModConfig.KAUAN.healthMultiplier.get())
-                .add(Attributes.MOVEMENT_SPEED, 0.42 * ModConfig.KAUAN.speedMultiplier.get())
-                .add(Attributes.ATTACK_DAMAGE, 3.0 * ModConfig.KAUAN.damageMultiplier.get())
+                .add(Attributes.MAX_HEALTH, 25.0)
+                .add(Attributes.MOVEMENT_SPEED, 0.42)
+                .add(Attributes.ATTACK_DAMAGE, 3.0)
                 .add(Attributes.FOLLOW_RANGE, 64.0)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.8);
     }
