@@ -808,6 +808,9 @@ public class HorrorDirector {
         entity.moveTo(signal.pos.getX() + 0.5, signal.pos.getY(), signal.pos.getZ() + 0.5,
                 random.nextFloat() * 360, 0);
         entity.setTarget(signal.player);
+        // EntityType.create only constructs the mob; without addFreshEntity it is
+        // never registered with the level and the director spawns nothing at all.
+        level.addFreshEntity(entity);
 
         Difficulty diff = level.getDifficulty();
         if (diff == Difficulty.HARD) {
