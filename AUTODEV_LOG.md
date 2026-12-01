@@ -108,3 +108,8 @@
   - Reason: environment modifiers can truncate weights to zero but zero-weight candidates were still added to the pool. With all weights zero, `Math.max(1, totalWeight)` made `nextInt` return 0 and the loop fell through to `return candidates.get(last)`, so setting every spawn weight to 0 still spawned a dweller - contradicting the config warning.
   - Fix: early return when all three configured weights are <= 0, filter non-positive candidates after modifiers, use the now-guaranteed-positive `totalWeight` directly, and return null instead of a zero-weight fallback. All three callers already handle null.
   - Verification: `./gradlew.bat build --no-daemon` -> **BUILD SUCCESSFUL in 27s**.
+
+- **T5-09** - `dd0fc66` - `fix: honor reduced boss music accessibility setting`
+  - Reason: config audit with a corrected regex (`\.field\b`, since real usage is `ModConfig.X.field.get()`) showed `reduced_boss_music` had zero reads outside `ModConfig.java`: the accessibility option was exposed in the config file and README but did nothing. `min_group`, `max_group` were also unread (T5-10); `BLOCK_BLACKLIST` and `FRANCISCO_UNBREAKABLE` are read inside `ModConfig.isBlockBlacklisted()` so those are fine.
+  - Fix: `handleBossMusic()` now treats `reducedBossMusic` like `musicEnabled` and, if a track had already started, sends stop packets for the loop/final tracks and resets `musicStarted`/`lastMusicState` before returning.
+  - Verification: `./gradlew.bat build --no-daemon` -> **BUILD SUCCESSFUL in 25s**.

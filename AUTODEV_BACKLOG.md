@@ -71,6 +71,8 @@ Baseline build: PASS (`BUILD SUCCESSFUL in 5m 17s`) on `main` state before edits
 - [x] T5-03 [MED] Audit `ClientModEvents` for client-only safety (no server casts, correct render registration).
 - [x] T5-04 [LOW] Final TODO/FIXME/System.out/printStackTrace scan; remove any debug leftovers.
 - [x] T5-05 [LOW] Final full `gradlew.bat build` verification and working-tree cleanliness check.
+- [x] T5-09 [MED] `accessibility.reduced_boss_music` is declared but never read in Java, so the option does nothing. Honor it in `FranciscoDwellerEntity.handleBossMusic()` by stopping any started music and skipping playback.
+- [ ] T5-10 [MED] `min_group` / `max_group` per dweller are declared but never read, so director events always spawn exactly one mob. Spawn a group sized from those config values, capped by `max_simultaneous_dwellers` so defaults keep current behavior.
 - [x] T5-07 [CRITICAL] HorrorDirector.doActualSpawn() creates the mob with `entityType.create(level)` but never calls `level.addFreshEntity(entity)`, so the director never actually spawns any dweller. Add the entity to the world after positioning/targeting.
 - [x] T5-08 [MED] HorrorDirector.selectDweller() keeps zero-weight candidates; when all spawn weights are 0, `random.nextInt(Math.max(1, totalWeight))` yields 0 and the fall-through still spawns the last candidate. Filter non-positive weights and return null when none remain.
 - [x] T5-06 [MED] Config multipliers are read inside static `createAttributes()` (shared `AttributeSupplier` built at registration), so `health/damage/speed_multiplier` may not take effect and cannot react to config changes. Apply multipliers per entity at construction and update Francisco's runtime `setBaseValue()` literals so they persist.
