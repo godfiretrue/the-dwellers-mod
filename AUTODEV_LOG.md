@@ -118,3 +118,7 @@
   - Reason: an audit of all `ModConfig` fields showed `minGroup`/`maxGroup` were declared and validated but never read, so every director event always spawned exactly one dweller regardless of configuration.
   - Fix: `doActualSpawn()` now resolves the matching `DwellerConfig`, clamps `maxGroup >= minGroup >= 1`, picks a group size in that range, and caps it by the global `max_simultaneous_dwellers` budget (adding one because the current pending signal is counted). Extra members are offset up to two blocks around the announced point without replacing the telegraphed spawn effects; difficulty buffs apply to each spawned mob. With default `max_simultaneous_dwellers = 1` the behavior is unchanged (one mob).
   - Verification: `./gradlew.bat build --no-daemon` -> **BUILD SUCCESSFUL in 27s**.
+
+- **T5-11** - `5fae840` - `fix: respect mobGriefing gamerule when dwellers break blocks`
+  - Reason: all block-breaking paths (`BreakBlockGoal` plus Francisco's boss slam, cone break, foliage damage, forest chase, entrance breaking and torch extinguishing) only checked the mod's own config flags, so dwellers kept destroying blocks even with the vanilla `mobGriefing` gamerule disabled. Added a `canGrief()` helper reading `GameRules.RULE_MOBGRIEFING` and combined it with every existing config check. Torch extinguishing is gated too: with mobGriefing off, no block should be removed, even as counterplay.
+  - Verification: `./gradlew.bat build --no-daemon` -> **BUILD SUCCESSFUL in 38s**.
