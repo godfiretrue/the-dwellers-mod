@@ -475,13 +475,15 @@ public class KauanDwellerEntity extends Monster implements GeoAnimatable {
                 return PlayState.CONTINUE;
             }
             if (stalkPhase == StalkPhase.FROZEN) {
+                // The freeze is the signature "it knows you are looking" beat — give it
+                // its own pose instead of reusing the slow stalk cycle.
                 state.getController().setAnimation(
-                        RawAnimation.begin().then("animation.kauan_dweller.stalk", Animation.LoopType.LOOP));
+                        RawAnimation.begin().then("animation.kauan_dweller.being_watched_frozen", Animation.LoopType.LOOP));
                 return PlayState.CONTINUE;
             }
             if (stalkPhase == StalkPhase.RAGE) {
                 state.getController().setAnimation(
-                        RawAnimation.begin().then("animation.kauan_dweller.attack", Animation.LoopType.LOOP));
+                        RawAnimation.begin().then("animation.kauan_dweller.rage", Animation.LoopType.LOOP));
                 return PlayState.CONTINUE;
             }
             if (this.swinging) {
@@ -490,8 +492,10 @@ public class KauanDwellerEntity extends Monster implements GeoAnimatable {
                 return PlayState.CONTINUE;
             }
             if (state.isMoving()) {
-                state.getController().setAnimation(
-                        RawAnimation.begin().then("animation.kauan_dweller.walk", Animation.LoopType.LOOP));
+                String anim = state.getLimbSwingAmount() > 0.5f
+                        ? "animation.kauan_dweller.run"
+                        : "animation.kauan_dweller.walk";
+                state.getController().setAnimation(RawAnimation.begin().then(anim, Animation.LoopType.LOOP));
                 return PlayState.CONTINUE;
             }
             if (getTarget() != null && stalkPhase == StalkPhase.STALKING) {

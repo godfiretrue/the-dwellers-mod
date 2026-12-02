@@ -60,6 +60,7 @@ public class FranciscoDwellerEntity extends Monster implements GeoAnimatable {
     private boolean isRaging = false;
     private int rageCooldown = 0;
     private int slamCooldown = 0;
+    private int destructiveSlamAnimTicks = 0;
     private int stepCounter = 0;
     private int roarCooldown = 0;
     private int weaknessTicks = 0;
@@ -187,10 +188,14 @@ public class FranciscoDwellerEntity extends Monster implements GeoAnimatable {
     private String getBossAttackAnimationName() {
         return switch (getBossAttackAnimation()) {
             case 1 -> "animation.francisco_dweller_boss.boss_melee_combo";
+            // Early boss phase uses the lighter singles; final rage escalates to
+            // the double slam / stomp variants (IDs 2 and 3) below.
             case 2 -> "animation.francisco_dweller_boss.boss_double_slam";
             case 3 -> "animation.francisco_dweller_boss.boss_stomp_shockwave";
             case 4 -> "animation.francisco_dweller_boss.boss_roar";
             case 5 -> "animation.francisco_dweller_boss.boss_root_cage";
+            case 6 -> "animation.francisco_dweller_boss.boss_slam";
+            case 7 -> "animation.francisco_dweller_boss.boss_shockwave";
             default -> null;
         };
     }
@@ -324,7 +329,7 @@ public class FranciscoDwellerEntity extends Monster implements GeoAnimatable {
 
     public void doBossGroundSlam() {
         if (!(level() instanceof ServerLevel server)) return;
-        triggerBossAttackAnimation(2, 60);
+        triggerBossAttackAnimation(getBossState() == BossState.FINAL_RAGE ? 2 : 6, 60);
 
         // Telegraph phase: arms raise, ground cracks appear (25 tick warning)
         playSound(ModSounds.FRANCISCO_BOSS_SLAM.get(), 6.0f, 0.5f);
@@ -445,7 +450,7 @@ public class FranciscoDwellerEntity extends Monster implements GeoAnimatable {
 
     public void doBossShockwave() {
         if (!(level() instanceof ServerLevel server)) return;
-        triggerBossAttackAnimation(3, 38);
+        triggerBossAttackAnimation(getBossState() == BossState.FINAL_RAGE ? 3 : 7, 38);
 
         // Telegraph: boss stomps, ground pulse particles
         playSound(ModSounds.FRANCISCO_SHOCKWAVE.get(), 6.0f, 0.6f);
@@ -776,6 +781,7 @@ public class FranciscoDwellerEntity extends Monster implements GeoAnimatable {
         // Normal state cooldowns
         if (rageCooldown > 0) rageCooldown--;
         if (slamCooldown > 0) slamCooldown--;
+        if (destructiveSlamAnimTicks > 0) destructiveSlamAnimTicks--;
         if (roarCooldown > 0) roarCooldown--;
         if (weaknessTicks > 0) weaknessTicks--;
 
@@ -875,6 +881,7 @@ public class FranciscoDwellerEntity extends Monster implements GeoAnimatable {
     // === NORMAL MODE ATTACKS (unchanged) ===
 
     private void doDestructiveSlam() {
+        destructiveSlamAnimTicks = 40;
         Level level = level();
         Vec3 lookVec = getLookAngle().normalize();
         AABB area = getBoundingBox().inflate(4, 2, 4);
@@ -1574,6 +1581,16 @@ public class FranciscoDwellerEntity extends Monster implements GeoAnimatable {
             }
 
             // Normal mode animations
+            if (destructiveSlamAnimTicks > 0) {
+                state.getController().setAnimation(
+                        RawAnimation.begin().then("animation.francisco_dweller.destructive_slam", Animation.LoopType.PLAY_ONCE));
+                return PlayState.CONTINUE;
+            }
+            if (this.swinging) {
+                state.getController().setAnimation(
+                        RawAnimation.begin().then("animation.francisco_dweller.attack", Animation.LoopType.PLAY_ONCE));
+                return PlayState.CONTINUE;
+            }
             if (isRaging) {
                 state.getController().setAnimation(
                         RawAnimation.begin().then("animation.francisco_dweller.rage", Animation.LoopType.LOOP));

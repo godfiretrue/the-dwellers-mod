@@ -136,3 +136,13 @@
 - Exhaustive deeper audits after the backlog was exhausted found NO further verified bugs: entity AI goals, Kauan/Enzo/Francisco behavior, save-data guards, dynamic-event state tracking, animation names/bone targets, geo model texture dimensions (128x128), localization keys, loot tables/recipes/advancements, sound assets, metadata/logo, boss-event lifecycle, spawn rules, and config value usage. All suspected issues were disproven on disk and deliberately NOT turned into tasks.
 - Final `./gradlew.bat build --no-daemon` -> **BUILD SUCCESSFUL in 29s**; `git status --short` empty (clean working tree).
 - Branch `autodev/4hr-sprint` is ready for review/merge.
+
+### T6-01 [FEATURE] - Wire unused dweller animations into controllers
+
+- Wired 10 already-authored but previously unreferenced GeckoLib animations into the three entity controllers (no new art assets needed).
+- Enzo: `run` when `getLimbSwingAmount() > 0.5f` while moving, `retreat` on `ambushPhase == RETREAT` (split from the old shared `disappear` branch), `rage` when hunting a target below 30% health.
+- Kauan: `being_watched_frozen` on `StalkPhase.FROZEN` (was generic `stalk`), `rage` on `StalkPhase.RAGE` (was generic `attack`), `run` when moving fast.
+- Francisco (normal): `attack` PLAY_ONCE while swinging; `destructive_slam` PLAY_ONCE while `destructiveSlamAnimTicks > 0` (set in `doDestructiveSlam()`, decremented in `aiStep()`).
+- Francisco (boss): added attack-animation IDs 6 (`boss_slam`) and 7 (`boss_shockwave`) used in the early boss phase; final rage keeps the double/stomp variants (2/3).
+- Verification: `./gradlew.bat build --no-daemon` -> BUILD SUCCESSFUL in 36s.
+- Code commit: `feat: wire unused dweller animations into controllers`.

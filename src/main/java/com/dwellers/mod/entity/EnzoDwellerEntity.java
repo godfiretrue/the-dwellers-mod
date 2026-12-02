@@ -306,7 +306,14 @@ public class EnzoDwellerEntity extends Monster implements GeoAnimatable {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "main", 5, state -> {
-            if (hasAttacked || ambushPhase == AmbushPhase.FLEEING || ambushPhase == AmbushPhase.RETREAT) {
+            // Retreat has its own gait — folding it into "disappear" hid the fact that
+            // the dweller is still visible and backing away.
+            if (ambushPhase == AmbushPhase.RETREAT) {
+                state.getController().setAnimation(
+                        RawAnimation.begin().then("animation.enzo_dweller.retreat", Animation.LoopType.LOOP));
+                return PlayState.CONTINUE;
+            }
+            if (hasAttacked || ambushPhase == AmbushPhase.FLEEING) {
                 state.getController().setAnimation(
                         RawAnimation.begin().then("animation.enzo_dweller.disappear", Animation.LoopType.LOOP));
                 return PlayState.CONTINUE;
@@ -326,8 +333,19 @@ public class EnzoDwellerEntity extends Monster implements GeoAnimatable {
                         RawAnimation.begin().then("animation.enzo_dweller.attack", Animation.LoopType.PLAY_ONCE));
                 return PlayState.CONTINUE;
             }
+            // A wounded dweller that is still hunting switches to a frantic gait.
+            if (getTarget() != null && getHealth() < getMaxHealth() * 0.3f) {
+                state.getController().setAnimation(
+                        RawAnimation.begin().then("animation.enzo_dweller.rage", Animation.LoopType.LOOP));
+                return PlayState.CONTINUE;
+            }
             if (state.isMoving()) {
-                String anim = getTarget() != null ? "animation.enzo_dweller.stalk" : "animation.enzo_dweller.walk";
+                String anim;
+                if (state.getLimbSwingAmount() > 0.5f) {
+                    anim = "animation.enzo_dweller.run";
+                } else {
+                    anim = getTarget() != null ? "animation.enzo_dweller.stalk" : "animation.enzo_dweller.walk";
+                }
                 state.getController().setAnimation(RawAnimation.begin().then(anim, Animation.LoopType.LOOP));
                 return PlayState.CONTINUE;
             }
