@@ -340,8 +340,11 @@ public class EnzoDwellerEntity extends Monster implements GeoAnimatable {
                 return PlayState.CONTINUE;
             }
             if (state.isMoving()) {
+                // GeckoLib's limbSwingAmount saturates at 1.0 for any movement above
+                // ~0.25 blocks/tick, so it cannot separate a walk from a run. The speed
+                // potion (deep dark / no line of sight) marks the genuinely fast state.
                 String anim;
-                if (state.getLimbSwingAmount() > 0.5f) {
+                if (hasEffect(MobEffects.MOVEMENT_SPEED)) {
                     anim = "animation.enzo_dweller.run";
                 } else {
                     anim = getTarget() != null ? "animation.enzo_dweller.stalk" : "animation.enzo_dweller.walk";

@@ -146,3 +146,13 @@
 - Francisco (boss): added attack-animation IDs 6 (`boss_slam`) and 7 (`boss_shockwave`) used in the early boss phase; final rage keeps the double/stomp variants (2/3).
 - Verification: `./gradlew.bat build --no-daemon` -> BUILD SUCCESSFUL in 36s.
 - Code commit: `feat: wire unused dweller animations into controllers`.
+## T6-02 / T6-03 - animation debug fixes (2026-12-02)
+
+Follow-up debug of the T6-01 animation-wiring feature (commit ab26590) found two real bugs:
+
+- T6-02 [HIGH] Kauan rage animation was unreachable: `StalkPhase.RAGE` was never assigned by StalkerGoal or Kauan.tick(), so `isRaging()` was permanently false. Fixed in `KauanDwellerEntity.tick()` by setting `stalkPhase = StalkPhase.RAGE` when the stalker has a target, is not looking at it, and is below 30% health (and not already FLEEING/DISAPPEARED); it restores to STALKING once healed. The controller already maps RAGE to `animation.kauan_dweller.rage`.
+- T6-03 [HIGH] New run animations played for all movement: GeckoLib 4.4.2 builds `AnimationState` with `walkAnimation.speed(partialTick)` as `limbSwingAmount`, and vanilla `LivingEntity` saturates that at 1.0 for any movement >= 0.25 blocks/tick. Dwellers move 0.42-0.5 blocks/tick, so `getLimbSwingAmount() > 0.5f` was effectively always true and `walk` was unreachable. Replaced with deterministic state-based signals: Kauan runs only while `stalkPhase == FLEEING` (goal speed 1.5); Enzo runs only while it has the MOVEMENT_SPEED potion (deep-dark / no-line-of-sight bonus applied in tick()).
+
+Reasoning for state-based over a velocity threshold: the flee/speed states are server-authoritative, already synced by GeckoLib's EntityAnimDataSyncPacket, and avoid guessing an absolute block/tick cutoff that config multipliers and potion buffs would shift. Verified non-issues (do not re-investigate): GeckoLib `setAnimation()` skips restarts for equal RawAnimations, and animation state is synced server-to-client.
+
+Verification: `./gradlew.bat build --no-daemon` -> BUILD SUCCESSFUL in 30s. Code commit follows; then push.

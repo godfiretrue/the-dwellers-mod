@@ -167,6 +167,17 @@ public class KauanDwellerEntity extends Monster implements GeoAnimatable {
             }
 
             stalkMeter = Math.min(1f, stalkMeter + ModConfig.STALKING.meterGainPerTick.get().floatValue());
+
+            // A badly wounded stalker stops playing cat-and-mouse and turns aggressive.
+            // Do not clobber a flee or vanish telegraph owned by StalkerGoal: it keeps
+            // its own phase and writes it at the end of super.tick(), so our value wins.
+            if (stalkPhase != StalkPhase.FLEEING && stalkPhase != StalkPhase.DISAPPEARED) {
+                if (getHealth() < getMaxHealth() * 0.3f) {
+                    stalkPhase = StalkPhase.RAGE;
+                } else if (stalkPhase == StalkPhase.RAGE) {
+                    stalkPhase = StalkPhase.STALKING;
+                }
+            }
         }
 
         updateHeadTracking(target, looking);
@@ -492,7 +503,10 @@ public class KauanDwellerEntity extends Monster implements GeoAnimatable {
                 return PlayState.CONTINUE;
             }
             if (state.isMoving()) {
-                String anim = state.getLimbSwingAmount() > 0.5f
+                // GeckoLib's limbSwingAmount saturates at 1.0 for any movement above
+                // ~0.25 blocks/tick, so it cannot separate a walk from a run. Fleeing
+                // is the one genuinely fast state (goal speed 1.5), so use that.
+                String anim = stalkPhase == StalkPhase.FLEEING
                         ? "animation.kauan_dweller.run"
                         : "animation.kauan_dweller.walk";
                 state.getController().setAnimation(RawAnimation.begin().then(anim, Animation.LoopType.LOOP));
