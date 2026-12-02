@@ -1,5 +1,6 @@
 package com.dwellers.mod.entity;
 
+import com.dwellers.mod.animation.DwellerAnimationChoice;
 import com.dwellers.mod.config.ModConfig;
 import com.dwellers.mod.entity.ai.StalkerGoal;
 import com.dwellers.mod.registration.ModItems;
@@ -480,45 +481,12 @@ public class KauanDwellerEntity extends Monster implements GeoAnimatable {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "main", 10, state -> {
-            if (isInvisible() || stalkPhase == StalkPhase.DISAPPEARED) {
-                state.getController().setAnimation(
-                        RawAnimation.begin().then("animation.kauan_dweller.disappear", Animation.LoopType.LOOP));
-                return PlayState.CONTINUE;
-            }
-            if (stalkPhase == StalkPhase.FROZEN) {
-                // The freeze is the signature "it knows you are looking" beat — give it
-                // its own pose instead of reusing the slow stalk cycle.
-                state.getController().setAnimation(
-                        RawAnimation.begin().then("animation.kauan_dweller.being_watched_frozen", Animation.LoopType.LOOP));
-                return PlayState.CONTINUE;
-            }
-            if (stalkPhase == StalkPhase.RAGE) {
-                state.getController().setAnimation(
-                        RawAnimation.begin().then("animation.kauan_dweller.rage", Animation.LoopType.LOOP));
-                return PlayState.CONTINUE;
-            }
-            if (this.swinging) {
-                state.getController().setAnimation(
-                        RawAnimation.begin().then("animation.kauan_dweller.attack", Animation.LoopType.PLAY_ONCE));
-                return PlayState.CONTINUE;
-            }
-            if (state.isMoving()) {
-                // GeckoLib's limbSwingAmount saturates at 1.0 for any movement above
-                // ~0.25 blocks/tick, so it cannot separate a walk from a run. Fleeing
-                // is the one genuinely fast state (goal speed 1.5), so use that.
-                String anim = stalkPhase == StalkPhase.FLEEING
-                        ? "animation.kauan_dweller.run"
-                        : "animation.kauan_dweller.walk";
-                state.getController().setAnimation(RawAnimation.begin().then(anim, Animation.LoopType.LOOP));
-                return PlayState.CONTINUE;
-            }
-            if (getTarget() != null && stalkPhase == StalkPhase.STALKING) {
-                state.getController().setAnimation(
-                        RawAnimation.begin().then("animation.kauan_dweller.stalk", Animation.LoopType.LOOP));
-                return PlayState.CONTINUE;
-            }
+            // Decision logic is shared with the headless verification harness.
+            DwellerAnimationChoice.Choice choice = DwellerAnimationChoice.kauan(
+                    isInvisible(), stalkPhase.ordinal(), this.swinging,
+                    state.isMoving(), getTarget() != null);
             state.getController().setAnimation(
-                    RawAnimation.begin().then("animation.kauan_dweller.idle", Animation.LoopType.LOOP));
+                    RawAnimation.begin().then(choice.animation(), choice.loop()));
             return PlayState.CONTINUE;
         }));
     }

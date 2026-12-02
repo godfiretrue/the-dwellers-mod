@@ -70,6 +70,24 @@ minecraft {
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
+// Headless animation-decision checks. Kept in its own source set so the main
+// mod build is untouched and the checks compile against the real classes.
+sourceSets {
+    verification {
+        java.srcDir 'src/verification/java'
+        compileClasspath = sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath = output + compileClasspath + sourceSets.main.runtimeClasspath
+    }
+}
+
+tasks.register('verifyAnimations', JavaExec) {
+    group = 'verification'
+    description = 'Checks the dweller animation decisions headlessly (no game window).'
+    classpath = sourceSets.verification.runtimeClasspath
+    mainClass = 'com.dwellers.mod.animation.AnimationVerification'
+    dependsOn tasks.named('classes'), tasks.named('compileVerificationJava')
+}
+
 repositories {
     maven {
         name = 'GeckoLib'

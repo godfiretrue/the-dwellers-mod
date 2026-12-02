@@ -1,5 +1,6 @@
 package com.dwellers.mod.entity;
 
+import com.dwellers.mod.animation.DwellerAnimationChoice;
 import com.dwellers.mod.config.ModConfig;
 import com.dwellers.mod.entity.ai.BossGoal;
 import com.dwellers.mod.entity.ai.BreakBlockGoal;
@@ -186,18 +187,9 @@ public class FranciscoDwellerEntity extends Monster implements GeoAnimatable {
         bossAttackAnimationTimer = durationTicks;
     }
     private String getBossAttackAnimationName() {
-        return switch (getBossAttackAnimation()) {
-            case 1 -> "animation.francisco_dweller_boss.boss_melee_combo";
-            // Early boss phase uses the lighter singles; final rage escalates to
-            // the double slam / stomp variants (IDs 2 and 3) below.
-            case 2 -> "animation.francisco_dweller_boss.boss_double_slam";
-            case 3 -> "animation.francisco_dweller_boss.boss_stomp_shockwave";
-            case 4 -> "animation.francisco_dweller_boss.boss_roar";
-            case 5 -> "animation.francisco_dweller_boss.boss_root_cage";
-            case 6 -> "animation.francisco_dweller_boss.boss_slam";
-            case 7 -> "animation.francisco_dweller_boss.boss_shockwave";
-            default -> null;
-        };
+        // IDs 1-5 are the heavy attacks, 6-7 the early-phase lighter variants;
+        // the mapping itself lives in the shared, headless-testable helper.
+        return DwellerAnimationChoice.bossAttackAnimation(getBossAttackAnimation());
     }
 
     public int getActiveCoreCount() { return entityData.get(ACTIVE_CORES); }
@@ -1538,76 +1530,13 @@ public class FranciscoDwellerEntity extends Monster implements GeoAnimatable {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "main", 10, state -> {
-            BossState bossState = getBossState();
-
-            if (bossState == BossState.DEAD) {
-                state.getController().setAnimation(
-                        RawAnimation.begin().then("animation.francisco_dweller_boss.boss_death", Animation.LoopType.PLAY_ONCE));
-                return PlayState.CONTINUE;
-            }
-
-            if (bossState == BossState.TRANSFORMING) {
-                state.getController().setAnimation(
-                        RawAnimation.begin().then("animation.francisco_dweller_boss.boss_transform", Animation.LoopType.PLAY_ONCE));
-                return PlayState.CONTINUE;
-            }
-
-            String bossAttackAnim = getBossAttackAnimationName();
-            if (bossAttackAnim != null) {
-                state.getController().setAnimation(RawAnimation.begin().then(bossAttackAnim, Animation.LoopType.PLAY_ONCE));
-                return PlayState.CONTINUE;
-            }
-
-            if (bossState == BossState.FINAL_RAGE) {
-                if (state.isMoving()) {
-                    state.getController().setAnimation(
-                            RawAnimation.begin().then("animation.francisco_dweller_boss.boss_walk", Animation.LoopType.LOOP));
-                } else {
-                    state.getController().setAnimation(
-                            RawAnimation.begin().then("animation.francisco_dweller_boss.boss_final_rage", Animation.LoopType.LOOP));
-                }
-                return PlayState.CONTINUE;
-            }
-
-            if (bossState == BossState.BOSS) {
-                if (state.isMoving()) {
-                    state.getController().setAnimation(
-                            RawAnimation.begin().then("animation.francisco_dweller_boss.boss_walk", Animation.LoopType.LOOP));
-                } else {
-                    state.getController().setAnimation(
-                            RawAnimation.begin().then(getTarget() != null ? "animation.francisco_dweller_boss.boss_combat_idle" : "animation.francisco_dweller_boss.boss_idle", Animation.LoopType.LOOP));
-                }
-                return PlayState.CONTINUE;
-            }
-
-            // Normal mode animations
-            if (destructiveSlamAnimTicks > 0) {
-                state.getController().setAnimation(
-                        RawAnimation.begin().then("animation.francisco_dweller.destructive_slam", Animation.LoopType.PLAY_ONCE));
-                return PlayState.CONTINUE;
-            }
-            if (this.swinging) {
-                state.getController().setAnimation(
-                        RawAnimation.begin().then("animation.francisco_dweller.attack", Animation.LoopType.PLAY_ONCE));
-                return PlayState.CONTINUE;
-            }
-            if (isRaging) {
-                state.getController().setAnimation(
-                        RawAnimation.begin().then("animation.francisco_dweller.rage", Animation.LoopType.LOOP));
-                return PlayState.CONTINUE;
-            }
-            if (state.isMoving()) {
-                String anim = getTarget() != null ? "animation.francisco_dweller.run" : "animation.francisco_dweller.walk";
-                state.getController().setAnimation(RawAnimation.begin().then(anim, Animation.LoopType.LOOP));
-                return PlayState.CONTINUE;
-            }
-            if (getTarget() != null) {
-                state.getController().setAnimation(
-                        RawAnimation.begin().then("animation.francisco_dweller.stalk", Animation.LoopType.LOOP));
-                return PlayState.CONTINUE;
-            }
+            // The full decision (boss states, attack animations, normal gait) is
+            // shared with the headless harness; this lambda applies the result.
+            DwellerAnimationChoice.Choice choice = DwellerAnimationChoice.francisco(
+                    getBossState().ordinal(), getBossAttackAnimation(), destructiveSlamAnimTicks,
+                    this.swinging, isRaging, state.isMoving(), getTarget() != null);
             state.getController().setAnimation(
-                    RawAnimation.begin().then("animation.francisco_dweller.idle", Animation.LoopType.LOOP));
+                    RawAnimation.begin().then(choice.animation(), choice.loop()));
             return PlayState.CONTINUE;
         }));
     }

@@ -1,5 +1,6 @@
 package com.dwellers.mod.entity;
 
+import com.dwellers.mod.animation.DwellerAnimationChoice;
 import com.dwellers.mod.config.ModConfig;
 import com.dwellers.mod.entity.ai.AmbushGoal;
 import com.dwellers.mod.registration.ModItems;
@@ -306,59 +307,15 @@ public class EnzoDwellerEntity extends Monster implements GeoAnimatable {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "main", 5, state -> {
-            // Retreat has its own gait — folding it into "disappear" hid the fact that
-            // the dweller is still visible and backing away.
-            if (ambushPhase == AmbushPhase.RETREAT) {
-                state.getController().setAnimation(
-                        RawAnimation.begin().then("animation.enzo_dweller.retreat", Animation.LoopType.LOOP));
-                return PlayState.CONTINUE;
-            }
-            if (hasAttacked || ambushPhase == AmbushPhase.FLEEING) {
-                state.getController().setAnimation(
-                        RawAnimation.begin().then("animation.enzo_dweller.disappear", Animation.LoopType.LOOP));
-                return PlayState.CONTINUE;
-            }
-            if (headTrembleTimer > 8) {
-                state.getController().setAnimation(
-                        RawAnimation.begin().then("animation.enzo_dweller.ambush_lunge", Animation.LoopType.LOOP));
-                return PlayState.CONTINUE;
-            }
-            if (ambushPhase == AmbushPhase.READY || headTrembleTimer > 0) {
-                state.getController().setAnimation(
-                        RawAnimation.begin().then("animation.enzo_dweller.ambush_lunge", Animation.LoopType.LOOP));
-                return PlayState.CONTINUE;
-            }
-            if (this.swinging) {
-                state.getController().setAnimation(
-                        RawAnimation.begin().then("animation.enzo_dweller.attack", Animation.LoopType.PLAY_ONCE));
-                return PlayState.CONTINUE;
-            }
-            // A wounded dweller that is still hunting switches to a frantic gait.
-            if (getTarget() != null && getHealth() < getMaxHealth() * 0.3f) {
-                state.getController().setAnimation(
-                        RawAnimation.begin().then("animation.enzo_dweller.rage", Animation.LoopType.LOOP));
-                return PlayState.CONTINUE;
-            }
-            if (state.isMoving()) {
-                // GeckoLib's limbSwingAmount saturates at 1.0 for any movement above
-                // ~0.25 blocks/tick, so it cannot separate a walk from a run. The speed
-                // potion (deep dark / no line of sight) marks the genuinely fast state.
-                String anim;
-                if (hasEffect(MobEffects.MOVEMENT_SPEED)) {
-                    anim = "animation.enzo_dweller.run";
-                } else {
-                    anim = getTarget() != null ? "animation.enzo_dweller.stalk" : "animation.enzo_dweller.walk";
-                }
-                state.getController().setAnimation(RawAnimation.begin().then(anim, Animation.LoopType.LOOP));
-                return PlayState.CONTINUE;
-            }
-            if (getTarget() != null && !hasAttacked) {
-                state.getController().setAnimation(
-                        RawAnimation.begin().then("animation.enzo_dweller.disappear", Animation.LoopType.LOOP));
-                return PlayState.CONTINUE;
-            }
+            // The decision itself lives in a pure helper so a headless harness can
+            // assert it; this lambda only reads entity state and applies the result.
+            boolean woundedHunting = getTarget() != null && getHealth() < getMaxHealth() * 0.3f;
+            DwellerAnimationChoice.Choice choice = DwellerAnimationChoice.enzo(
+                    ambushPhase.ordinal(), hasAttacked, headTrembleTimer, this.swinging,
+                    woundedHunting, state.isMoving(), hasEffect(MobEffects.MOVEMENT_SPEED),
+                    getTarget() != null);
             state.getController().setAnimation(
-                    RawAnimation.begin().then("animation.enzo_dweller.idle", Animation.LoopType.LOOP));
+                    RawAnimation.begin().then(choice.animation(), choice.loop()));
             return PlayState.CONTINUE;
         }));
     }

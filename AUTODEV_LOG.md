@@ -156,3 +156,14 @@ Follow-up debug of the T6-01 animation-wiring feature (commit ab26590) found two
 Reasoning for state-based over a velocity threshold: the flee/speed states are server-authoritative, already synced by GeckoLib's EntityAnimDataSyncPacket, and avoid guessing an absolute block/tick cutoff that config multipliers and potion buffs would shift. Verified non-issues (do not re-investigate): GeckoLib `setAnimation()` skips restarts for equal RawAnimations, and animation state is synced server-to-client.
 
 Verification: `./gradlew.bat build --no-daemon` -> BUILD SUCCESSFUL in 30s. Code commit follows; then push.
+
+---
+
+T6-04 [VERIFY] Headless verification of the animation feature. The user could not watch the game in person, so verification was done against the exact production decision code without a rendered Minecraft window (which an agent cannot see).
+
+- Resource audit (`C:\Users\HP\AppData\Local\Temp\opencode\verify_anims.py`): all 37 Java-referenced `animation.*` names resolve in the 4 animation JSONs; all animation bone targets exist in the 4 geo models; all 10 newly wired animations are referenced. No missing names or bones.
+- Production refactor: added `src/main/java/com/dwellers/mod/animation/DwellerAnimationChoice.java`, a pure class whose `enzo`/`kauan`/`francisco`/`bossAttackAnimation` helpers encode the exact controller branch order and return a `Choice(animation, loop)`. The three entity `registerControllers()` methods now read their state and delegate to these helpers before applying `RawAnimation.begin().then(...)`. This makes the decision logic testable with no world/entity instance.
+- Added a `verification` source set and `verifyAnimations` JavaExec task in `build.gradle` (no JUnit engine is available, so the harness is plain Java with manual asserts). Harness: `src/verification/java/com/dwellers/mod/animation/AnimationVerification.java`, 43 assertions covering every Enzo/Kauan/Francisco controller branch and all 7 boss attack IDs (including new IDs 6 `boss_slam` / 7 `boss_shockwave`).
+- Results: `./gradlew.bat verifyAnimations --no-daemon` -> `Animation decisions verified: 43 passed, 0 failed`, BUILD SUCCESSFUL in 26s. Full `./gradlew.bat build --no-daemon` -> BUILD SUCCESSFUL in 22s.
+
+Honest scope note: this proves the controller logic selects the intended animation for each state and that all referenced assets exist. It does not render the game, so visual quality/timing feel is not something an agent can confirm; that still needs the user's eyes in a live game.
